@@ -168,9 +168,22 @@ class Insert:
 
     def active(self, T): return self.T0 - 1e-6 <= T < self.T1
 
-    def render(self, T):
+    def render(self, T, base=None):
         d = self.d; dt = T - self.T0; p = dt / max(.1, self.T1 - self.T0)
         z0, z1 = d.get('kb', [1.0, 1.07])
+        if self.kind == 'pip':
+            # picture-in-picture: talking-head shot shrunk into a rounded card (lower part) over its own blurred,
+            # darkened copy -> frees the top band for hook text when a close-up selfie leaves no safe space
+            sc = d.get('scale', .7); w, h = int(W * sc), int(H * sc); x0 = (W - w) // 2; y0 = H - h - d.get('bottom', 110)
+            bg = cv2.resize(cv2.GaussianBlur(cv2.resize(base, (W // 8, H // 8)), (0, 0), 3), (W, H)).astype(np.float32) * .45
+            fr = bg.astype(np.uint8); small = cv2.resize(base, (w, h), interpolation=cv2.INTER_AREA)
+            r = 46; m = np.zeros((h, w), np.uint8); cv2.rectangle(m, (r, 0), (w - r, h), 255, -1); cv2.rectangle(m, (0, r), (w, h - r), 255, -1)
+            for cx, cy in ((r, r), (w - r, r), (r, h - r), (w - r, h - r)): cv2.circle(m, (cx, cy), r, 255, -1)
+            a = (cv2.GaussianBlur(m, (3, 3), 0).astype(np.float32) / 255)[..., None]
+            sh = np.zeros((H, W), np.float32); sh[y0 + 18:y0 + h + 18, x0:x0 + w] = m / 255.; sh = cv2.GaussianBlur(sh, (0, 0), 22)[..., None] * .6
+            fr = (fr.astype(np.float32) * (1 - sh)).astype(np.uint8)
+            reg = fr[y0:y0 + h, x0:x0 + w].astype(np.float32); fr[y0:y0 + h, x0:x0 + w] = (reg * (1 - a) + small * a).astype(np.uint8)
+            return fr
         if self.kind == 'video':
             fr = self.s.get(int(round(dt * FPS)))
             return zoom_img(fr, z0 + (z1 - z0) * p) if fr is not None else None
@@ -482,7 +495,7 @@ def frame_at(i):
     vid = False
     for ins in INS:
         if ins.active(T):
-            r = ins.render(T)
+            r = ins.render(T, fr)
             if r is not None: fr = r; vid = vid or ins.kind == 'video'
     for df in DFS:
         if df.active(T): fr = df.render(T)
