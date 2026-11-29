@@ -119,9 +119,10 @@ class MappedSource:
 
     def get(self, i):
         k = int(math.floor(src_at(i / FPS) * SRC_FPS + .5))
-        if STILLS: return grab(SRC, k / SRC_FPS, FILL)
+        if STILLS: return grab(SRC, k / SRC_FPS, FILL + ((',' + cfg['base_eq']) if cfg.get('base_eq') else ''))
         if self.p is None:
-            self.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', SRC, '-vf', f'fps={SRC_FPS},{FILL},setsar=1', '-f', 'rawvideo',
+            beq = (',' + cfg['base_eq']) if cfg.get('base_eq') else ''          # e.g. lift a dark talking-head take
+            self.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', SRC, '-vf', f'fps={SRC_FPS},{FILL}{beq},setsar=1', '-f', 'rawvideo',
                                        '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
         fs = W * H * 3
         while self.n <= k:
