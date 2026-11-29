@@ -14,10 +14,18 @@ s0, s1 = os.path.join(seg_dir, "s0.mov"), os.path.join(seg_dir, "p2.mov")
 base = os.path.join(R, "build", "base2.mov")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-t", str(RE), "-vf", f"scale=1080:1920,fps={FPS},setsar=1",
                 "-af", f"afade=t=out:st={RE-0.04}:d=0.04", *VENC, s0], check=True)
-# user's pre-cut phone video, used in full and untouched apart from upscale (audio kept low, under the music)
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", phone, "-vf", f"scale=1080:1920:flags=lanczos,fps={FPS},setsar=1",
-                "-af", "volume=0.5,afade=t=in:d=0.03", *VENC, s1], check=True)
-lst = os.path.join(seg_dir, "list2.txt"); open(lst, "w").write(f"file '{s0}'\nfile '{s1}'\n")
+# user's phone video, dead time cut out (see PHONE2_CUTS); its own audio is muted, music carries this part
+segs = [s0]
+cuts = T["PHONE2_CUTS"]; cuts = [(a, b) for a, b in cuts]
+merged = []  # join touching ranges so continuous footage stays one clip
+for a, b in cuts:
+    if merged and abs(merged[-1][1] - a) < 1e-6: merged[-1] = (merged[-1][0], b)
+    else: merged.append((a, b))
+for i, (a, b) in enumerate(merged):
+    si = os.path.join(seg_dir, f"p2_{i}.mov"); segs.append(si)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-i", phone, "-t", str(b - a),
+                    "-vf", f"scale=1080:1920:flags=lanczos,fps={FPS},setsar=1", "-af", "volume=0", *VENC, si], check=True)
+lst = os.path.join(seg_dir, "list2.txt"); open(lst, "w").write("".join(f"file '{x}'\n" for x in segs))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", base], check=True)
 
 # ---------- pass 2: overlays (talking head only) + audio

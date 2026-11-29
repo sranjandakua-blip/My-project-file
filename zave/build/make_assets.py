@@ -16,7 +16,14 @@ EMOJI = {"💗": "1f497", "🎙️": "1f399", "✨": "2728", "🤑": "1f911", "�
 
 # ---------------------------------------------------------------- timeline
 RAW_END = 16.45
-PHONE2_DUR = 20.557  # src/phone2.mp4 (user-supplied, pre-cut phone demo) used in full
+# src/phone2.mp4 (user-supplied phone demo, 20.56s) tightened: dead time removed
+PHONE2_CUTS = [
+    (0.0, 0.9),    # Nykaa product page, tap Zave
+    (4.4, 5.6),    # "Shop like you're talking to a friend"
+    (9.0, 10.4),   # voice query lands ("Suggest me a good non-comedogenic sunscreen")
+    (10.4, 20.557),  # results -> price comparison (Nykaa Man / Myntra / Nykaa / Flipkart)
+]
+PHONE2_DUR = sum(b - a for a, b in PHONE2_CUTS)
 TOTAL = RAW_END + PHONE2_DUR
 
 # talking-head captions (raw clip time == output time); *word* = yellow highlight
@@ -232,6 +239,6 @@ if __name__ == "__main__":
         p = pop(); j = int(t * SR); sfx[j:j + len(p)] += p
     w = whoosh(); j = int((RAW_END - 0.2) * SR); sfx[j:j + len(w)] += w
     write_wav(os.path.join(OUT, "sfx.wav"), sfx)
-    json.dump({"RAW_END": RAW_END, "PHONE2_DUR": PHONE2_DUR, "TOTAL": TOTAL, "CAPS": CAPS,
+    json.dump({"RAW_END": RAW_END, "PHONE2_DUR": PHONE2_DUR, "PHONE2_CUTS": PHONE2_CUTS, "TOTAL": TOTAL, "CAPS": CAPS,
                "LABELS": LABELS, "BANNER": BANNER}, open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
     print("total", TOTAL)
