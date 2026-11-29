@@ -41,9 +41,9 @@ ba, bb = T["BANNER"]; add(os.path.join(A, "banner.png"), ba, bb, "(W-w)/2", 200,
 for i, (a, b, _) in enumerate(T["CAPS"]):
     png = os.path.join(A, f"cap{i:02d}.png")
     add(png, a, min(b, RE) - 0.001, 0, 1250, False)
-# no background music: voice + phone's own sound + small SFX; linear loudness so room noise isn't pumped up
+# no background music; audio fully muted after the talking head (from RE); linear loudness so room noise isn't pumped up
 fc.append("[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.45[s]")
-fc.append("[0:a][s]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=20:linear=true[aout]")
+fc.append(f"[0:a][s]amix=inputs=2:normalize=0:duration=first,afade=t=out:st={RE-0.03}:d=0.03,loudnorm=I=-14:TP=-1.5:LRA=20:linear=true[aout]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(fc), "-map", cur, "-map", "[aout]",
                 "-t", f"{TOT}", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
                 "-r", str(FPS), "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", out], check=True)
