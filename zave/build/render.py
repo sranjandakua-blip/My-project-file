@@ -14,7 +14,7 @@ s0, s1 = os.path.join(seg_dir, "s0.mov"), os.path.join(seg_dir, "p2.mov")
 base = os.path.join(R, "build", "base2.mov")
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-t", str(RE), "-vf", f"scale=1080:1920,fps={FPS},setsar=1",
                 "-af", f"afade=t=out:st={RE-0.04}:d=0.04", *VENC, s0], check=True)
-# user's phone video, dead time cut out (see PHONE2_CUTS); its own audio is muted, music carries this part
+# user's phone video, dead time cut out (see PHONE2_CUTS); its own natural audio kept, no music
 segs = [s0]
 cuts = T["PHONE2_CUTS"]; cuts = [(a, b) for a, b in cuts]
 merged = []  # join touching ranges so continuous footage stays one clip
@@ -24,13 +24,13 @@ for a, b in cuts:
 for i, (a, b) in enumerate(merged):
     si = os.path.join(seg_dir, f"p2_{i}.mov"); segs.append(si)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-i", phone, "-t", str(b - a),
-                    "-vf", f"scale=1080:1920:flags=lanczos,fps={FPS},setsar=1", "-af", "volume=0", *VENC, si], check=True)
+                    "-vf", f"scale=1080:1920:flags=lanczos,fps={FPS},setsar=1", "-af", f"afade=t=in:d=0.03,afade=t=out:st={b-a-0.04}:d=0.04", *VENC, si], check=True)
 lst = os.path.join(seg_dir, "list2.txt"); open(lst, "w").write("".join(f"file '{x}'\n" for x in segs))
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", base], check=True)
 
 # ---------- pass 2: overlays (talking head only) + audio
-inp = ["-i", base, "-i", os.path.join(A, "music.wav"), "-i", os.path.join(A, "sfx.wav")]
-fc = []; cur = "[0:v]"; k = 3
+inp = ["-i", base, "-i", os.path.join(A, "sfx.wav")]
+fc = []; cur = "[0:v]"; k = 2
 def add(png, a, b, x, y, fade):
     global cur, k
     inp.extend(["-loop", "1", "-t", f"{RE}", "-i", png])
@@ -41,9 +41,9 @@ ba, bb = T["BANNER"]; add(os.path.join(A, "banner.png"), ba, bb, "(W-w)/2", 200,
 for i, (a, b, _) in enumerate(T["CAPS"]):
     png = os.path.join(A, f"cap{i:02d}.png")
     add(png, a, min(b, RE) - 0.001, 0, 1250, False)
-fc.append(f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume='if(lt(t,{RE}),0.11,0.42)':eval=frame[m]")
-fc.append("[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.45[s]")
-fc.append("[0:a][m][s]amix=inputs=3:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=11[aout]")
+# no background music: voice + phone's own sound + small SFX; linear loudness so room noise isn't pumped up
+fc.append("[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.45[s]")
+fc.append("[0:a][s]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=20:linear=true[aout]")
 subprocess.run(["ffmpeg", "-v", "error", "-y", *inp, "-filter_complex", ";".join(fc), "-map", cur, "-map", "[aout]",
                 "-t", f"{TOT}", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
                 "-r", str(FPS), "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", out], check=True)
