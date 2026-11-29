@@ -16,49 +16,31 @@ EMOJI = {"💗": "1f497", "🎙️": "1f399", "✨": "2728", "🤑": "1f911", "�
 
 # ---------------------------------------------------------------- timeline
 RAW_END = 16.45
-# (src_start, src_end) in the phone recording
-PHONE = [(9.0, 11.0), (12.4, 14.95), (18.9, 21.7), (86.0, 89.0), (115.6, 123.6), (125.6, 127.8)]
+PHONE2_DUR = 20.557  # src/phone2.mp4 (user-supplied, pre-cut phone demo) used in full
+TOTAL = RAW_END + PHONE2_DUR
 
-# talking-head captions (raw clip time == output time)
+# talking-head captions (raw clip time == output time); *word* = yellow highlight
 CAPS = [
-    (0.00, 0.84, "Bhai Nykaa Pink Friday"),
-    (0.84, 1.76, "sale is live now"),
-    (1.76, 2.76, "sale ka naam sunte hi"),
-    (2.76, 3.70, "poori aurat samaj ki"),
-    (3.70, 5.10, "aankhon mein jo chamak aa jaati hai na"),
-    (5.10, 5.64, "us chakkar mein tum"),
-    (5.64, 6.22, "products le loge"),
-    (6.22, 7.20, "aur baad mein regret karoge"),
-    (7.20, 7.80, "ki bhai ye toh"),
-    (7.80, 9.26, "dusri website pe sasta mil raha tha"),
-    (9.26, 9.64, "toh ladies"),
-    (9.64, 10.48, "main tumhara ye jhanjhat"),
-    (10.48, 11.30, "khatam kar deti hoon"),
-    (11.30, 12.04, "I have found an app"),
-    (12.04, 13.36, "jo saari websites se"),
-    (13.36, 14.36, "price compare karke"),
-    (14.36, 15.80, "ek second ke andar de deta hai"),
-    (15.80, RAW_END, "poori video dekho"),
+    (0.00, 0.84, "Bhai *Nykaa* Pink Friday"),
+    (0.84, 1.76, "sale is *live* now"),
+    (1.76, 2.76, "*sale* ka naam sunte hi"),
+    (2.76, 3.70, "poori *aurat* samaj ki"),
+    (3.70, 5.10, "aankhon mein jo *chamak* aa jaati hai na"),
+    (5.10, 5.64, "us *chakkar* mein tum"),
+    (5.64, 6.22, "*products* le loge"),
+    (6.22, 7.20, "aur baad mein *regret* karoge"),
+    (7.20, 7.80, "ki *bhai* ye toh"),
+    (7.80, 9.26, "dusri website pe *sasta* mil raha tha"),
+    (9.26, 9.64, "toh *ladies*"),
+    (9.64, 10.48, "main tumhara ye *jhanjhat*"),
+    (10.48, 11.30, "*khatam* kar deti hoon"),
+    (11.30, 12.04, "I have found an *app*"),
+    (12.04, 13.36, "jo *saari* *websites* se"),
+    (13.36, 14.36, "*price* *compare* karke"),
+    (14.36, 15.80, "ek *second* ke andar de deta hai"),
+    (15.80, RAW_END, "poori *video* dekho"),
 ]
-
-def phone_out_times():
-    t, outs = RAW_END, []
-    for a, b in PHONE:
-        outs.append((t, t + (b - a)))
-        t += b - a
-    return outs
-
-PO = phone_out_times()
-TOTAL = PO[-1][1]
-# phone labels: (out_start, out_end, text, y_center)
-LABELS = [
-    (PO[0][0], PO[0][1], "Open Zave AI on any shopping site 💗", 1180),
-    (PO[1][0], PO[2][1], "Just tell it what you want 🎙️", 1180),
-    (PO[3][0], PO[3][1], "It finds the best products for you 🔍", 1180),
-    (PO[4][0], PO[4][0] + 3.4, "Compares prices across all websites 🤑", 300),
-    (PO[4][0] + 3.4, PO[4][1], "Same product, different prices 😱", 300),
-    (PO[5][0], PO[5][1], "Lowest price in 1 second 💸", 300),
-]
+LABELS = []  # no captions/labels after the talking head
 BANNER = (0.0, 2.6)  # Nykaa Pink Friday image pop-up
 
 
@@ -70,22 +52,49 @@ def split_emoji(text):
     return text, None
 
 
-def caption_png(text, path):
-    font = ImageFont.truetype(SEMI, 54)
-    img = Image.new("RGBA", (W, 200), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    tw = d.textlength(text, font=font)
-    if tw > W - 120:  # shrink long lines to keep a safe margin
-        font = ImageFont.truetype(SEMI, int(54 * (W - 120) / tw))
-        tw = d.textlength(text, font=font)
-    x, y = (W - tw) / 2, 60
-    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).text((x, y + 3), text, font=font, fill=(0, 0, 0, 170))
-    sh = sh.filter(ImageFilter.GaussianBlur(5))
-    ImageDraw.Draw(sh).text((x, y + 2), text, font=font, fill=(0, 0, 0, 90))
-    img = Image.alpha_composite(sh, img)
-    ImageDraw.Draw(img).text((x, y), text, font=font, fill=(255, 255, 255, 255))
-    img.save(path)
+YELLOW = (255, 199, 38, 255)
+
+def _nunito(size):
+    f = ImageFont.truetype(os.path.join(FONTS, "Nunito.ttf"), size)
+    f.set_variation_by_name("Black")
+    return f
+
+
+def caption_png(text, path, size=66, maxw=880):
+    words = [(w.strip("*"), w.startswith("*")) for w in text.split()]
+    font = _nunito(size)
+    d = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    sp = d.textlength(" ", font=font)
+    wl = [d.textlength(w, font=font) for w, _ in words]
+    lines, cur, cw = [], [], 0
+    for i, w in enumerate(wl):  # greedy wrap, then balance into <=2 lines
+        if cur and cw + sp + w > maxw:
+            lines.append(cur); cur, cw = [], 0
+        cw = cw + (sp if cur else 0) + w; cur.append(i)
+    lines.append(cur)
+    if len(lines) == 2:
+        tot = sum(wl) + sp * (len(wl) - 1); best = None
+        for k in range(1, len(wl)):
+            l1 = sum(wl[:k]) + sp * (k - 1); l2 = tot - l1 - sp
+            if max(l1, l2) <= maxw and (best is None or abs(l1 - l2) < best[0]):
+                best = (abs(l1 - l2), k)
+        if best: lines = [list(range(best[1])), list(range(best[1], len(wl)))]
+    asc, desc = font.getmetrics(); lh = int((asc + desc) * 1.0)
+    stroke = max(4, size // 12)
+    img = Image.new("RGBA", (W, 60 + lh * len(lines) + 60), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", img.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(shadow)
+    dd = ImageDraw.Draw(img)
+    for li, ids in enumerate(lines):
+        lw = sum(wl[i] for i in ids) + sp * (len(ids) - 1)
+        x = (W - lw) / 2; y = 50 + li * lh
+        for i in ids:
+            w, hi = words[i]
+            sd.text((x, y + 6), w, font=font, fill=(0, 0, 0, 160), stroke_width=stroke, stroke_fill=(0, 0, 0, 160))
+            dd.text((x, y), w, font=font, fill=YELLOW if hi else (255, 255, 255, 255),
+                    stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+            x += wl[i] + sp
+    out = Image.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(4)), img)
+    out.save(path)
 
 
 def label_png(text, path):
@@ -223,6 +232,6 @@ if __name__ == "__main__":
         p = pop(); j = int(t * SR); sfx[j:j + len(p)] += p
     w = whoosh(); j = int((RAW_END - 0.2) * SR); sfx[j:j + len(w)] += w
     write_wav(os.path.join(OUT, "sfx.wav"), sfx)
-    json.dump({"RAW_END": RAW_END, "PHONE": PHONE, "PO": PO, "TOTAL": TOTAL, "CAPS": CAPS,
+    json.dump({"RAW_END": RAW_END, "PHONE2_DUR": PHONE2_DUR, "TOTAL": TOTAL, "CAPS": CAPS,
                "LABELS": LABELS, "BANNER": BANNER}, open(os.path.join(OUT, "timeline.json"), "w"), indent=1)
     print("total", TOTAL)
