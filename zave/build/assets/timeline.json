@@ -1,0 +1,190 @@
+{
+ "RAW_END": 16.45,
+ "PHONE": [
+  [
+   9.0,
+   11.0
+  ],
+  [
+   12.4,
+   14.95
+  ],
+  [
+   18.9,
+   21.7
+  ],
+  [
+   86.0,
+   89.0
+  ],
+  [
+   115.6,
+   123.6
+  ],
+  [
+   125.6,
+   127.8
+  ]
+ ],
+ "PO": [
+  [
+   16.45,
+   18.45
+  ],
+  [
+   18.45,
+   21.0
+  ],
+  [
+   21.0,
+   23.8
+  ],
+  [
+   23.8,
+   26.8
+  ],
+  [
+   26.8,
+   34.8
+  ],
+  [
+   34.8,
+   37.0
+  ]
+ ],
+ "TOTAL": 37.0,
+ "CAPS": [
+  [
+   0.0,
+   0.84,
+   "Bhai Nykaa Pink Friday"
+  ],
+  [
+   0.84,
+   1.76,
+   "sale is live now"
+  ],
+  [
+   1.76,
+   2.76,
+   "sale ka naam sunte hi"
+  ],
+  [
+   2.76,
+   3.7,
+   "poori aurat samaj ki"
+  ],
+  [
+   3.7,
+   5.1,
+   "aankhon mein jo chamak aa jaati hai na"
+  ],
+  [
+   5.1,
+   5.64,
+   "us chakkar mein tum"
+  ],
+  [
+   5.64,
+   6.22,
+   "products le loge"
+  ],
+  [
+   6.22,
+   7.2,
+   "aur baad mein regret karoge"
+  ],
+  [
+   7.2,
+   7.8,
+   "ki bhai ye toh"
+  ],
+  [
+   7.8,
+   9.26,
+   "dusri website pe sasta mil raha tha"
+  ],
+  [
+   9.26,
+   9.64,
+   "toh ladies"
+  ],
+  [
+   9.64,
+   10.48,
+   "main tumhara ye jhanjhat"
+  ],
+  [
+   10.48,
+   11.3,
+   "khatam kar deti hoon"
+  ],
+  [
+   11.3,
+   12.04,
+   "I have found an app"
+  ],
+  [
+   12.04,
+   13.36,
+   "jo saari websites se"
+  ],
+  [
+   13.36,
+   14.36,
+   "price compare karke"
+  ],
+  [
+   14.36,
+   15.8,
+   "ek second ke andar de deta hai"
+  ],
+  [
+   15.8,
+   16.45,
+   "poori video dekho"
+  ]
+ ],
+ "LABELS": [
+  [
+   16.45,
+   18.45,
+   "Open Zave AI on any shopping site \ud83d\udc97",
+   1180
+  ],
+  [
+   18.45,
+   23.8,
+   "Just tell it what you want \ud83c\udf99\ufe0f",
+   1180
+  ],
+  [
+   23.8,
+   26.8,
+   "It finds the best products for you \ud83d\udd0d",
+   1180
+  ],
+  [
+   26.8,
+   30.2,
+   "Compares prices across all websites \ud83e\udd11",
+   300
+  ],
+  [
+   30.2,
+   34.8,
+   "Same product, different prices \ud83d\ude31",
+   300
+  ],
+  [
+   34.8,
+   37.0,
+   "Lowest price in 1 second \ud83d\udcb8",
+   300
+  ]
+ ],
+ "BANNER": [
+  0.0,
+  2.6
+ ]
+}
