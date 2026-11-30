@@ -27,13 +27,12 @@ CAPS = [
     (13.68, HOOK_END, "*manually* ye mehnat kyun kar rahi hoon?"),
 ]
 
-# (source, start, end) — dead time removed, price comparison kept whole
+# (source, start, end) — dead time removed, price comparison kept whole.
+# Dropped: dark Zave panel / "Thinking" screens (face reflection visible on the phone).
 PHONE = [
     (pa, 0.2, 2.2),    # Amazon: endless magnetic phone holder options
-    (pa, 15.0, 16.5),  # Zave AI opens: "Shop like you're talking to a friend"
     (pa, 36.0, 37.6),  # query on screen: "Read the reviews and suggest the best magnetic phone holder"
-    (pa, 41.0, 41.8),  # thinking
-    (pb, 0.0, 2.0),    # results + suggestions
+    (pb, 0.0, 1.3),    # results + suggestions (stops before the blurry scroll)
     (pb, 9.2, 10.8),   # review summary of the pick
     (pb, 34.0, 39.0),  # price comparison: JioMart 399 / Amazon 499 / Flipkart 499 / Reliance Digital 723
     (pb, 41.0, 42.9),  # back to the cheapest: JioMart 399
