@@ -2,3 +2,4 @@ src/
 build/segs/
 build/base*.mov
 build/assets/*.wav
+__pycache__/
