@@ -7,7 +7,29 @@ W, H, FPS = 1080, 1920, 30
 ST = cfg.get('stitch') or None; STITCH = ST['end'] if ST else 0.0   # no stitch: video opens on the source
 SRC_DUR = cfg['source_duration']; TAIL = cfg.get('tail', 0.8)
 FONT_B = '/usr/share/fonts/opentype/inter/Inter-Bold.otf'
-ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', str(FPS)]
+TAGS = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv']
+ENC = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '15', '-pix_fmt', 'yuv420p', '-r', str(FPS), *TAGS]
+
+# ---------- HDR (iPhone HLG / Dolby Vision, PQ) -> SDR BT.709 tone-mapping ----------
+# Without this, HDR footage comes out washed-out / whitish. Hable, npl=203 (HDR reference white), desat=2.
+def is_hdr(path):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer',
+                        '-of', 'csv=p=0', path], capture_output=True, text=True).stdout.strip().split(',')[0].split('\n')[0]
+    return r in ('arib-std-b67', 'smpte2084')
+def tm_vf(path):
+    if not is_hdr(path): return ''
+    tin = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer',
+                          '-of', 'csv=p=0', path], capture_output=True, text=True).stdout.strip().split(',')[0].split('\n')[0]
+    return (f'zscale=tin={tin}:min=bt2020nc:pin=bt2020:rin=tv:t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,'
+            'tonemap=hable:desat=2,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,')
+def to_sdr(path, tag):
+    """HDR file -> cached SDR copy in build/ (audio copied); SDR files are returned unchanged."""
+    if not is_hdr(path): return path
+    out = f'build/{tag}_sdr.mp4'
+    if not os.path.exists(out):
+        run(['ffmpeg', '-v', 'error', '-y', '-i', path, '-vf', tm_vf(path) + 'setsar=1', '-c:v', 'libx264', '-preset', 'medium',
+             '-crf', '14', *TAGS, '-c:a', 'copy', out])
+    return out
 def run(cmd): print(' '.join(cmd)[:200]); subprocess.run(cmd, check=True)
 
 # ---------- image cards (client-supplied stills: agent art, logos, diagrams) ----------
@@ -101,13 +123,14 @@ for ins in cfg['inserts']:
              '-vf', f'setpts=PTS/{sp},' + vf, '-r', str(FPS), '-an', '-c:v', 'prores_ks', '-profile:v', '4444', out])
     else:
         out = f"build/{ins['name']}.mp4"
-        run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ins['ss']), '-i', ins['file'], '-t', f'{dur:.3f}', '-vf', vf, '-an', *ENC, out])
+        run(['ffmpeg', '-v', 'error', '-y', '-ss', str(ins['ss']), '-i', ins['file'], '-t', f'{dur:.3f}', '-vf', tm_vf(ins['file']) + vf, '-an', *ENC, out])
     paths.append(out)
 
 # ---------- keyframed zoom on the source (e.g. client: "aage 1-3 seconds me zoom in, key frame lagake") ----------
 # "zoom": [[t, z], ...] on the source timeline; z eases (smoothstep) between keys, equal times = hard cut.
 # "zoom_center": [x, y] in output px (the face). Requires parts without crop_y.
-SOURCE = cfg['source']
+SOURCE = to_sdr(cfg['source'], 'source')
+if ST: ST['file'] = to_sdr(ST['file'], 'stitch')
 if cfg.get('zoom'):
     import numpy as np
     assert not any(p.get('crop_y') for p in cfg['parts']), 'zoom + crop_y not supported together'
@@ -122,7 +145,7 @@ if cfg.get('zoom'):
     dec = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', SOURCE, '-vf', f'fps={FPS},{FILL0}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
                            stdout=subprocess.PIPE)
     enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                            '-i', SOURCE, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14',
+                            '-i', SOURCE, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', *TAGS,
                             '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-shortest', 'build/source_zoomed.mp4'], stdin=subprocess.PIPE)
     n = 0
     while True:

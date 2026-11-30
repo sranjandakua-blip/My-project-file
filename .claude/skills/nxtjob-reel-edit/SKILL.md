@@ -102,6 +102,10 @@ Work in a scratch dir `W`. Scripts are in `scripts/` next to this file (`S`).
   `caption_top` low (~1480) so captions and the card both stay visible. See `examples/negotiator_zoom_banner.json`.
 
 ## Gotchas
+- **iPhone footage is usually HDR** (HEVC 10-bit, HLG / Dolby Vision, BT.2020). Converting it without tone-mapping
+  makes the video look washed-out / whitish (client complaint, 30-11-2026). `build_base.py` now detects HDR
+  (source, stitch and B-roll) and tone-maps to SDR BT.709 (zscale + tonemap=hable, npl=203, desat=2); outputs are
+  tagged BT.709. Check with `ffprobe -show_entries stream=color_transfer` (`arib-std-b67` = HLG, `smpte2084` = PQ).
 - `rm` with globs on relative dirs is blocked by the sandbox safety check — use fresh directories instead.
 - Screenshots of a Framer page: hide the sticky bottom CTA bar (the record script does this).
 - Carousel layout on nxtjob.ai shifts over time; `record_agent.js` now finds the arrow buttons itself. If it says
