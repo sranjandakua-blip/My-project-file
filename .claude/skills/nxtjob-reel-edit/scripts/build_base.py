@@ -89,8 +89,11 @@ for ins in cfg['inserts']:
     elif kind == 'text':
         out = f"build/{ins['name']}.mov"; image_card(ins, dur, out, body=text_card(ins)); paths.append(out); continue
     elif kind == 'agent':   # nxtjob.ai agent card (its page background acts as the panel)
-        vf = (f'crop={cw}:{ch}:{cx0}:{cy0},scale=864:-2:flags=lanczos,'
-              f'pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=black@0,setsar=1,format=yuva444p10le')
+        # optional "scale" (1 = 864 px wide), "x"/"y" = card centre in px (default: frame centre)
+        aw = int(round(864 * ins.get('scale', 1.0) / 2) * 2)
+        px = f"{ins['x']}-iw/2" if 'x' in ins else '(ow-iw)/2'; py = f"{ins['y']}-ih/2" if 'y' in ins else '(oh-ih)/2'
+        vf = (f'crop={cw}:{ch}:{cx0}:{cy0},scale={aw}:-2:flags=lanczos,'
+              f'pad={W}:{H}:{px}:{py}:color=black@0,setsar=1,format=yuva444p10le')
     else: raise SystemExit('unknown kind ' + kind)
     if kind == 'agent':
         out = f"build/{ins['name']}.mov"
@@ -179,6 +182,7 @@ fc.append('[voice]' + ''.join(f'[cd{i}]' for i in range(len(clicks))) + f'[ping]
 total = STITCH + SRC_DUR + TAIL
 run(['ffmpeg', '-v', 'error', '-y', *inputs, '-filter_complex', ';'.join(fc), '-map', f'[{cur}]', '-map', '[aout]',
      '-t', f'{total:.3f}', *ENC, '-c:a', 'aac', '-b:a', '192k', 'build/base.mp4'])
-json.dump({'STITCH': STITCH, 'hide': [[i['start'] + STITCH, i['end'] + STITCH] for i in cfg['inserts'] if i['kind'] == 'agent']},
+json.dump({'STITCH': STITCH, 'hide': [[i['start'] + STITCH, i['end'] + STITCH] for i in cfg['inserts']
+                                       if i['kind'] == 'agent' and i.get('hide_captions', True)]},
           open('build/meta.json', 'w'))
 print('done -> build/base.mp4')

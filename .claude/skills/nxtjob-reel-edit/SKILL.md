@@ -96,7 +96,10 @@ Work in a scratch dir `W`. Scripts are in `scripts/` next to this file (`S`).
 - **Text inserts** `"kind": "text"`: `"style": "banner"` = yellow box with black serif (EB Garamond, bundled) for the
   hook line at the top (`"pop": false, "click": false`, 0–3 s); `"style": "card"` = small white callout at the top
   (`y` ≈ 290, `size` 80, optional `color`), e.g. "CTC + 10%", "+40% more ↑". Put `caption_top` (~420) below them.
-- `"click": false` on any insert skips its click SFX. See `examples/negotiator_zoom_banner.json`.
+- `"click": false` on any insert skips its click SFX.
+- **Small agent card** (reference shows the demo as a picture-in-picture over the creator): on a `"kind": "agent"`
+  insert set `"scale": 0.5, "x": 770, "y": 455` (card centre, px) and `"hide_captions": false`; put
+  `caption_top` low (~1480) so captions and the card both stay visible. See `examples/negotiator_zoom_banner.json`.
 
 ## Gotchas
 - `rm` with globs on relative dirs is blocked by the sandbox safety check — use fresh directories instead.
