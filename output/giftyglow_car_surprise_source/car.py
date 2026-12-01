@@ -270,11 +270,25 @@ def frame(t, raw):
         img = Image.blend(Image.new('RGBA', (W, H), (0, 0, 0, 255)), img, max((DUR - t) / 0.35, 0))
     return img.convert('RGB')
 
+SHIFT, OPEN = 7.5, 4.0
+N = int((DUR - SHIFT) * FPS)
+def frame_new(tn, raw):
+    if tn >= OPEN: return frame(tn + SHIFT, raw)
+    a = grade(raw.astype(np.float32))
+    a = zoom(a, 1.0 + 0.04 * tn / OPEN, 540, 900)
+    if tn < 0.2: a = a * (tn / 0.2)
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA')
+    if tn < 2.75:                                     # text hook over the door opening
+        R.serif_in(img, "She didn't expect", tn, 0.15, 540, 260, size=82)
+        R.glow_word(img, 'THIS', tn, 0.55, 500, 410, size=200)
+        R.emoji(img, '\U0001F97A', tn, 0.85, 880, 400, size=135, rot=8)
+    return img.convert('RGB')
+
 if PREVIEW:
     for n in range(N):
         t = n / FPS; raw = next(FR)
         for pt in PREVIEW:
-            if abs(t - pt) < 0.5 / FPS: frame(t, raw).resize((360, 640)).save(C + f'pv_{pt:05.2f}.png')
+            if abs(t - pt) < 0.5 / FPS: frame_new(t, raw).resize((360, 640)).save(C + f'pv_{pt:05.2f}.png')
     sys.exit()
 
 enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS),
@@ -283,5 +297,5 @@ enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_f
 for n in range(N):
     try: raw = next(FR)
     except StopIteration: pass
-    enc.stdin.write(frame(n / FPS, raw).tobytes())
+    enc.stdin.write(frame_new(n / FPS, raw).tobytes())
 enc.stdin.close(); enc.wait()
