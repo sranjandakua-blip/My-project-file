@@ -1,0 +1,13 @@
+{"_comment": "Influencer reel (single Drive file, no brief), 01-12-2026",
+ "source": "drive/IMG_3286.MP4", "source_duration": 46.63, "transcript": "src_tr.txt", "stitch": null,
+ "parts": [{"start": 0, "end": 46.63}],
+ "inserts": [
+  {"name": "li", "kind": "image", "file": "linkedin.png", "card": true, "width": 460, "y": 230, "start": 2.30, "end": 4.70, "_words": "sort your LinkedIn profile in less than 10 minutes"},
+  {"name": "logo1", "kind": "image", "file": "assets/nxtjob_logo.png", "card": true, "width": 520, "y": 230, "start": 5.80, "end": 7.10, "_words": "go to nxtjob.ai"},
+  {"name": "b1", "kind": "full", "file": "broll/typing.mp4", "ss": 2.0, "start": 8.56, "end": 12.50, "crop_x": 350, "_words": "your experience, journey, milestones, projects"},
+  {"name": "ova", "kind": "agent", "file": "rec/agent.mp4", "ss": 1.0, "start": 14.22, "end": 26.88, "_words": "agent called Influencer ... in front of the right people (full cycle x1.7)"},
+  {"name": "b2", "kind": "full", "file": "broll/8909.mp4", "ss": 2.5, "start": 29.26, "end": 31.50, "crop_x": 543, "_words": "you don't chase the right people"},
+  {"name": "logo2", "kind": "image", "file": "assets/nxtjob_logo.png", "card": true, "width": 520, "y": 230, "start": 34.40, "end": 35.80, "_words": "NxtJob also hosts a workshop"}],
+ "sfx": {"click": "sfx/2585.mp3", "ping": "sfx/2574.mp3", "ping_at": 46.42},
+ "tail": 0.8, "caption_top": 420, "caption_effect": "outline",
+ "replace": [["nextjob", "NxtJob"], ["Nextjob", "NxtJob"], ["NextJob", "NxtJob"], ["Rs", "rupees"]]}
