@@ -270,7 +270,7 @@ def frame(t, raw):
         img = Image.blend(Image.new('RGBA', (W, H), (0, 0, 0, 255)), img, max((DUR - t) / 0.35, 0))
     return img.convert('RGB')
 
-SHIFT, HOOK, OPEN_END = 5.05, 2.45, 6.45      # hook kept as-is; 4 s door/handover; unboxing shifted -5.05
+SHIFT, HOOK, OPEN_END = 5.85, 2.45, 6.45      # hook kept as-is; 4 s door/handover; unboxing shifted -5.05
 N = int((DUR - SHIFT) * FPS)
 def frame_new(tn, raw):
     if tn < HOOK: return frame(tn, raw)                  # original hook, untouched

@@ -1,5 +1,5 @@
 import numpy as np, wave
-SR=48000; DUR=49.15; N=int(SR*DUR); B=60/70.6; rng=np.random.default_rng(5)
+SR=48000; DUR=48.35; N=int(SR*DUR); B=60/70.6; rng=np.random.default_rng(5)
 def hz(m): return 440*2**((m-69)/12)
 def add(buf,sig,at):
     i=int(at*SR)
@@ -40,11 +40,11 @@ add(sfx,whoosh(0.5),2.45-0.25)                  # speed-ramp entry
 # riser into the reveal
 n=int(SR*0.9); r=rng.standard_normal(n); y=np.zeros(n); a=0; c=np.linspace(0.01,0.3,n)
 for i in range(n): a+=c[i]*(r[i]-a); y[i]=a
-add(sfx,0.22*y*np.linspace(0,1,n)**2.5/np.abs(y).max(),44.65-0.85)
-add(sfx,click(0.5),44.925); add(sfx,click(0.25,2000),45.02)
-x=np.arange(int(SR*0.3))/SR; add(sfx,0.03*np.sign(np.sin(2*np.pi*100*x))*np.exp(-x/0.12),44.93)
-for i,m in enumerate([88,93,95,100]): add(sfx,piano(m,1.5,0.06),45.01+i*0.05)
-add(sfx,pop(0.22,1100),47.05)
+add(sfx,0.22*y*np.linspace(0,1,n)**2.5/np.abs(y).max(),43.85-0.85)
+add(sfx,click(0.5),44.125); add(sfx,click(0.25,2000),44.22)
+x=np.arange(int(SR*0.3))/SR; add(sfx,0.03*np.sign(np.sin(2*np.pi*100*x))*np.exp(-x/0.12),44.13)
+for i,m in enumerate([88,93,95,100]): add(sfx,piano(m,1.5,0.06),44.21+i*0.05)
+add(sfx,pop(0.22,1100),46.25)
 def wr(fn,x,ch=2):
     x=np.clip(x,-1,1); w=wave.open(fn,'wb'); w.setnchannels(ch); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((np.stack([x]*ch,1)*32767).astype(np.int16).tobytes()); w.close()
