@@ -270,19 +270,14 @@ def frame(t, raw):
         img = Image.blend(Image.new('RGBA', (W, H), (0, 0, 0, 255)), img, max((DUR - t) / 0.35, 0))
     return img.convert('RGB')
 
-SHIFT, OPEN = 7.5, 4.0
+SHIFT, HOOK, OPEN_END = 5.05, 2.45, 6.45      # hook kept as-is; 4 s door/handover; unboxing shifted -5.05
 N = int((DUR - SHIFT) * FPS)
 def frame_new(tn, raw):
-    if tn >= OPEN: return frame(tn + SHIFT, raw)
+    if tn < HOOK: return frame(tn, raw)                  # original hook, untouched
+    if tn >= OPEN_END: return frame(tn + SHIFT, raw)
     a = grade(raw.astype(np.float32))
-    a = zoom(a, 1.0 + 0.04 * tn / OPEN, 540, 900)
-    if tn < 0.2: a = a * (tn / 0.2)
-    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA')
-    if tn < 2.75:                                     # text hook over the door opening
-        R.serif_in(img, "She didn't expect", tn, 0.15, 540, 260, size=82)
-        R.glow_word(img, 'THIS', tn, 0.55, 500, 410, size=200)
-        R.emoji(img, '\U0001F97A', tn, 0.85, 880, 400, size=135, rot=8)
-    return img.convert('RGB')
+    a = zoom(a, 1.0 + 0.04 * (tn - HOOK) / (OPEN_END - HOOK), 540, 900)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGB')
 
 if PREVIEW:
     for n in range(N):
