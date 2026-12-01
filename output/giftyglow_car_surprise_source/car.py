@@ -1,6 +1,7 @@
 """20s car-surprise reel: overlays on base.mov + lamp reveal / end card from the Kamna product photos."""
 import sys, math, json, subprocess
 import numpy as np
+sys.path.insert(0, sys.argv[1]); import refcaps as R
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 D = sys.argv[1]                     # scratchpad
@@ -13,6 +14,7 @@ ON = 15.78                          # switch click
 FD = D + '/fonts/'
 A = json.load(open(D + '/photos/align.json'))
 HI = {n: Image.open(D + f'/photos/hi/{n}.png').convert('RGB') for n in ('05519', '05520')}
+R.setup(D, 1080, 1920, lambda x: 1 - (1 - min(max(x, 0), 1)) ** 3, lambda x: 1.0 if x >= 1 else 1 - math.exp(-6 * max(x, 0)) * math.cos(9 * max(x, 0)))
 LOGO = Image.open(D + '/cap/logo_src.png').convert('RGBA')
 
 def eout(x):
@@ -156,6 +158,30 @@ def tracked(d, cx, cy, text, f, fill, tr):
     x = cx - tw / 2
     for c, w in zip(text, ws): d.text((x, cy), c, font=f, fill=fill, anchor='lm'); x += w + tr * f.size
 
+def styled(b, t):
+    """captions in the reference style (serif + glow hero word, gold script + block band, yellow box, glass card)"""
+    if t < 2.45:                                   # hook
+        R.serif_in(b, "She didn't expect", t, 0.0, 540, 250, size=80)
+        R.glow_word(b, 'THIS', t, 0.35, 500, 400, size=190)
+        R.emoji(b, '\U0001F97A', t, 0.6, 880, 390, size=130, rot=8)
+        R.serif_in(b, 'Maine nahi socha tha', t, 0.06, 540, 1440, size=70)
+        R.script_line(b, 'aap mere liye aisa karoge', t, 1.0, 540, 1550, size=70)
+    elif 7.45 <= t < 8.85:
+        R.highlight(b, 'wow!!', t, 7.5, 540, 1480, size=78)
+    elif 8.85 <= t < 10.65:
+        R.script_line(b, 'yeh kitna', t, 8.94, 540, 1390, size=96)
+        R.block_band(b, 'SUNDAR', t, 9.55, 1540, size=170)
+        R.script_line(b, 'hai!', t, 10.05, 860, 1690, size=90)
+    elif 10.65 <= t < 13.2:
+        R.highlight(b, 'haan, wow…', t, 10.75, 540, 1320, size=64, t_end=12.2)
+        R.serif_in(b, 'mera', t, 12.2, 300, 330, size=100)
+        R.glow_word(b, 'NAAM!', t, 12.25, 540, 480, size=210)
+    elif 13.2 <= t < 15.5:
+        R.glass_pill(b, [('Kitna achha', 13.25), ('customise kiya hai!', 14.05)], t, 13.2, 540, 1500, size=68, width=860)
+    elif t >= T_END:
+        R.highlight(b, 'giftyglow.com', t, T_END + 0.4, 540, 820, size=58)
+        R.script_line(b, 'Thank you!', t, 18.3, 540, 960, size=100)
+
 # ---------- video ----------
 src = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C + 'base.mov', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
 def frames():
@@ -197,8 +223,7 @@ def frame(t, raw):
         u = (t - T_END) / (DUR - T_END)
         a = bloom(np.asarray(aligned('05520', 1640, lerp(470, 500, ease(u))), np.float32)) * 0.9
     img = Image.fromarray(a.clip(0, 255).astype(np.uint8)).convert('RGBA')
-    hook_box(img, t)
-    captions(img, t, 1470 if t < T_END else 900)
+    styled(img, t)
     if T_LAMP <= t < T_END + 0.3:
         al = 1 - eout((t - T_END) / 0.3) if t > T_END else 1
         lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -211,7 +236,6 @@ def frame(t, raw):
         L = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(L)
         L.alpha_composite(LG, ((W - LG.width) // 2, 300))
         d.text((W / 2, 600), 'Personalise yours', font=F(IT, 104), fill=(255, 236, 205, 255), anchor='mm')
-        tracked(d, W / 2, 730, 'GIFTYGLOW.COM', F('Montserrat-SemiBold.ttf', 40), (255, 200, 120, 255), 0.32)
         L.putalpha(L.getchannel('A').point(lambda v: int(v * k)))
         img.alpha_composite(L, (0, int(30 * (1 - k))))
     if t > DUR - 0.35:
