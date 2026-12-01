@@ -4,7 +4,7 @@ from scipy.signal import butter, sosfilt, lfilter
 
 S = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WK = S + "/work/"; SFX = S + "/sfx/"
-TM = json.load(open(WK + "timing2.json"))
+TM = json.load(open(WK + os.environ.get("TIMING", "timing2.json")))
 SR = 48000; DUR = TM["DUR"]; N = int(SR * DUR); t = np.arange(N) / SR
 rng = np.random.default_rng(3)
 
@@ -98,7 +98,7 @@ mg = 10 ** (-24 / 20) / (np.sqrt(np.mean(music[: int(cut * SR)] ** 2)) + 1e-9)
 mix = voice + music * mg * duck + sfx * 0.85
 pk = np.abs(mix).max()
 if pk > 0.97: mix = mix / pk * 0.97
-with wave.open(WK + "mix2.wav", "w") as o:
+with wave.open(WK + os.environ.get("MIXOUT", "mix2.wav"), "w") as o:
     o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR)
     o.writeframes((np.clip(np.stack([mix, mix], 1), -1, 1) * 32767).astype(np.int16).tobytes())
 print("mix2 ok", round(pk, 3))
