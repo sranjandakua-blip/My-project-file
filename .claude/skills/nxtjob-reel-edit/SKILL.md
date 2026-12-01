@@ -101,6 +101,15 @@ Work in a scratch dir `W`. Scripts are in `scripts/` next to this file (`S`).
   insert set `"scale": 0.5, "x": 770, "y": 455` (card centre, px) and `"hide_captions": false`; put
   `caption_top` low (~1480) so captions and the card both stay visible. See `examples/negotiator_zoom_banner.json`.
 
+- **Split-screen rating reel** (e.g. "LinkedIn 2/10, iimjobs 6/10, NxtJob.ai 11/10"; raw video ~square 1080x1086):
+  top panel 1080x834 = white rating cards (logo + big red score, first card has the "Rating 80L PA job platforms for
+  senior professionals" pill) and B-roll / agent visuals; bottom = creator. Template: `examples/split_rating_reel.py`
+  (edit SEG times/paths), then `captions.py` with `caption_top` ~1560.
+- **Multi-segment stitch** ("BA clip 0:01-0:07 then 0:10-0:16"): pre-cut the segments into one file with ffmpeg
+  concat (snap cut points to word boundaries) and use it as `stitch.file`. See `examples/nxtjob8.json`.
+- **Letterboxed / pillarboxed takes**: measure bars per scene (scene-cut detection + row means) and give each
+  part its own `crop_y`; a phone-recorded laptop screen may have both. See `examples/nxtjob7.json`.
+
 ## Gotchas
 - **iPhone footage is usually HDR** (HEVC 10-bit, HLG / Dolby Vision, BT.2020). Converting it without tone-mapping
   makes the video look washed-out / whitish (client complaint, 30-11-2026). `build_base.py` now detects HDR

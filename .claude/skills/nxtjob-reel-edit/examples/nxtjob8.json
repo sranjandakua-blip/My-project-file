@@ -1,0 +1,17 @@
+{"_comment": "Nxtjob-8 Raj Shamani BA stitch (0:01-0:07 + 0:10-0:16, snapped to words) + agent demos, 01-12-2026",
+ "source": "drive/Nxtjob-8/IMG_3377.MP4", "source_duration": 40.68, "transcript": "src_tr.txt",
+ "stitch": {"file": "assets/stitch8.mp4", "end": 13.63, "label": "*Stitch incoming*", "label_y": 1560},
+ "parts": [{"start": 0, "end": 40.68}],
+ "inserts": [
+  {"name": "grid", "kind": "image", "file": "assets/agents_grid.jpg", "width": 760, "y": 900, "start": 7.74, "end": 11.92, "_words": "9 AI agents that will take over your entire job search"},
+  {"name": "a1", "kind": "agent", "file": "assets/hunter.mp4", "ss": 0.4, "start": 11.92, "end": 14.36, "_words": "finding the roles you'd never see on LinkedIn (Hunter)"},
+  {"name": "a2", "kind": "agent", "file": "assets/networker.mp4", "ss": 7.6, "start": 14.36, "end": 16.20, "_words": "reaching out to the right people (Networker)"},
+  {"name": "a3", "kind": "agent", "file": "assets/tailor.mp4", "ss": 2.6, "speed": 1.6, "start": 16.20, "end": 17.98, "_words": "tailoring your resume (Tailor)"},
+  {"name": "a4", "kind": "agent", "file": "assets/pitcher.mp4", "ss": 11.0, "start": 17.98, "end": 21.10, "_words": "pitch right on HR manager's desk (Pitcher)"},
+  {"name": "a5", "kind": "agent", "file": "assets/negotiator.mp4", "ss": 4.0, "speed": 1.4, "start": 21.10, "end": 26.14, "_words": "negotiate ... never leave money on the table (Negotiator)"},
+  {"name": "journey", "kind": "image", "file": "assets/journey.jpg", "width": 900, "y": 900, "start": 27.16, "end": 29.92, "_words": "without you having to do anything manually"},
+  {"name": "logo", "kind": "image", "file": "assets/nxtjob_logo.png", "card": true, "width": 640, "y": 900, "start": 30.30, "end": 32.80, "_words": "The tool is called nxtjob.ai"}],
+ "sfx": {"click": "sfx/2585.mp3", "ping": "sfx/2574.mp3", "ping_at": 40.34},
+ "tail": 0.8, "caption_top": 290, "caption_effect": "outline",
+ "phrase_fix": [["Rajshamani", "Raj Shamani"]],
+ "replace": [["nextjob", "NxtJob"], ["NextJob", "NxtJob"], ["Nextjob", "NxtJob"], ["Rs", "rupees"]]}

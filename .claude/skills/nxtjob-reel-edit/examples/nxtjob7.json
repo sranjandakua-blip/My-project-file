@@ -1,0 +1,103 @@
+{
+  "_comment": "Nxtjob-7 hook (reaction to podcast on laptop, filmed in-camera) + Networker full demo, HDR source tone-mapped, 01-12-2026",
+  "source": "drive/Nxtjob-7/IMG_3386.MP4",
+  "source_duration": 67.93,
+  "transcript": "src_tr.txt",
+  "stitch": null,
+  "parts": [
+    {
+      "start": 0,
+      "end": 5.63,
+      "crop_y": [
+        153,
+        1767
+      ]
+    },
+    {
+      "start": 5.63,
+      "end": 24.5,
+      "crop_y": [
+        294,
+        1626
+      ]
+    },
+    {
+      "start": 24.5,
+      "end": 67.93,
+      "crop_y": [
+        193,
+        1727
+      ]
+    }
+  ],
+  "inserts": [
+    {
+      "name": "b1",
+      "kind": "full",
+      "file": "broll/resume.mp4",
+      "ss": 0.5,
+      "start": 25.2,
+      "end": 27.6,
+      "crop_x": 500,
+      "_words": "fancy degree or skills or even experience"
+    },
+    {
+      "name": "b2",
+      "kind": "full",
+      "file": "broll/typing.mp4",
+      "ss": 2.0,
+      "start": 36.4,
+      "end": 39.0,
+      "crop_x": 350,
+      "_words": "randomly send 100 connection requests only for them to get ignored"
+    },
+    {
+      "name": "ova",
+      "kind": "agent",
+      "file": "assets/networker.mp4",
+      "ss": 3.4,
+      "start": 42.78,
+      "end": 56.58,
+      "_words": "Networker by NxtJob.ai ... keeps the follow-up going (full cycle)"
+    },
+    {
+      "name": "logo",
+      "kind": "image",
+      "file": "assets/nxtjob_logo.png",
+      "card": true,
+      "width": 600,
+      "y": 330,
+      "start": 57.8,
+      "end": 59.2,
+      "_words": "NxtJob also hosts a workshop"
+    }
+  ],
+  "sfx": {
+    "click": "sfx/2585.mp3",
+    "ping": "sfx/2574.mp3",
+    "ping_at": 67.62
+  },
+  "tail": 0.8,
+  "caption_top": 380,
+  "caption_effect": "outline",
+  "phrase_fix": [
+    [
+      "Oh my God!",
+      "Oh my God!"
+    ]
+  ],
+  "replace": [
+    [
+      "NextJob",
+      "NxtJob"
+    ],
+    [
+      "Nextjob",
+      "NxtJob"
+    ],
+    [
+      "Rs",
+      "rupees"
+    ]
+  ]
+}
