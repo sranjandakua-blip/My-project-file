@@ -8,9 +8,9 @@ D = sys.argv[1]                     # scratchpad
 C = D + '/car/'
 PREVIEW = [float(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
 W, H, FPS = 1080, 1920, 30
-DUR = 30.0; N = int(DUR * FPS)
-T_LAMP, T_END = 25.50, 27.80
-ON = 25.78                          # switch click
+DUR = 54.2; N = int(DUR * FPS)
+T_LAMP, T_END = 49.70, 52.00
+ON = 49.98                          # switch click
 FD = D + '/fonts/'
 A = json.load(open(D + '/photos/align.json'))
 HI = {n: Image.open(D + f'/photos/hi/{n}.png').convert('RGB') for n in ('05519', '05520')}
@@ -166,27 +166,49 @@ def styled(b, t):
         R.emoji(b, '\U0001F97A', t, 0.6, 880, 390, size=130, rot=8)
         R.serif_in(b, 'Maine nahi socha tha', t, 0.06, 540, 1440, size=70)
         R.script_line(b, 'aap mere liye aisa karoge', t, 1.0, 540, 1550, size=70)
-    elif 9.50 <= t < 10.90:                       # Wow
-        R.highlight(b, 'wow!!', t, 9.55, 540, 1480, size=78)
-    elif 10.90 <= t < 12.70:                      # yeh kitna SUNDAR hai
-        R.script_line(b, 'yeh kitna', t, 10.99, 540, 1390, size=96)
-        R.block_band(b, 'SUNDAR', t, 11.60, 1540, size=170)
-        R.script_line(b, 'hai!', t, 12.10, 860, 1690, size=90)
-    elif 12.70 <= t < 15.05:                      # yeh surprise sach mein?
-        R.serif_in(b, 'yeh', t, 12.79, 300, 1360, size=96)
-        R.glow_word(b, 'SURPRISE', t, 12.97, 540, 1500, size=170)
-        R.script_line(b, 'sach mein?!', t, 13.47, 640, 1650, size=96)
-    elif 15.05 <= t < 18.70:                      # haan… ab ise khol ke dekhti hoon, kaisa hai
-        R.glass_pill(b, [('Ab ise khol ke', 15.93), ('dekhti hoon…', 16.55), ('kaisa hai?', 17.55)], t, 15.75, 540, 1480, size=64, width=760)
-    elif 20.45 <= t < 23.15:                      # haan, wow… mera NAAM!
-        R.highlight(b, 'haan, wow…', t, 20.55, 540, 1320, size=64, t_end=22.13)
-        R.serif_in(b, 'mera', t, 22.13, 300, 330, size=100)
-        R.glow_word(b, 'NAAM!', t, 22.18, 540, 480, size=210)
-    elif 23.15 <= t < 25.50:                      # customise
-        R.glass_pill(b, [('Kitna achha', 23.20), ('customise kiya hai!', 24.00)], t, 23.15, 540, 1500, size=68, width=860)
+    elif 12.4 <= t < 14.4:                       # Wow
+        R.highlight(b, 'wow!!', t, 12.5, 540, 1480, size=78)
+    elif 14.4 <= t < 17.04:                      # haan, yeh kitna SUNDAR hai
+        R.script_line(b, 'yeh kitna', t, 14.6, 540, 1390, size=96)
+        R.block_band(b, 'SUNDAR', t, 15.38, 1540, size=170)
+        R.script_line(b, 'hai!', t, 15.92, 740, 1690, size=90)
+    elif 17.04 <= t < 19.7:                      # yeh surprise sach mein?
+        R.serif_in(b, 'yeh', t, 17.04, 300, 1360, size=96)
+        R.glow_word(b, 'SURPRISE', t, 17.22, 540, 1500, size=170)
+        R.script_line(b, 'sach mein?!', t, 17.72, 640, 1650, size=96)
+    elif 20.9 <= t < 24.4:                      # ab ise khol ke dekhti hoon, kaisa hai
+        R.glass_pill(b, [('Ab ise khol ke', 21.08), ('dekhti hoon…', 21.8), ('kaisa hai?', 22.7)], t, 20.9, 540, 1480, size=64, width=760)
+    elif 25.6 <= t < 28.9:                     # haan, wow… mera NAAM!
+        R.highlight(b, 'haan, wow…', t, 25.7, 540, 1320, size=64, t_end=27.28)
+        R.serif_in(b, 'mera', t, 27.28, 300, 330, size=100)
+        R.glow_word(b, 'NAAM!', t, 27.33, 540, 480, size=210)
+    elif 28.9 <= t < 32.26:                    # customise
+        R.glass_pill(b, [('Kitna achha', 28.95), ('customise kiya hai!', 29.75)], t, 28.9, 540, 1500, size=68, width=860)
+    elif 32.26 <= t < 34.26:                   # so pretty
+        R.highlight(b, 'bahut pyaara hai!', t, 32.35, 540, 1480, size=70)
+    elif 34.26 <= t < 37.1:                    # maine nahi socha tha...
+        R.serif_in(b, 'Maine nahi socha tha', t, 34.26, 540, 1440, size=74)
+        R.script_line(b, 'aap mere liye aisa karoge', t, 35.2, 540, 1560, size=74)
+    elif 37.1 <= t < 38.2:
+        R.highlight(b, 'wow!', t, 37.15, 540, 1480, size=78)
+    elif 38.24 <= t < 40.7:                    # aur isme kya hai?
+        R.serif_in(b, 'aur isme', t, 38.3, 540, 1400, size=86)
+        R.glow_word(b, 'KYA HAI?', t, 39.0, 540, 1540, size=160)
+    elif 41.9 <= t < 44.32:                    # oh, isme charger hai
+        R.script_line(b, 'oh, isme', t, 41.95, 540, 1390, size=96)
+        R.block_band(b, 'CHARGER', t, 42.9, 1540, size=160)
+        R.script_line(b, 'hai!', t, 43.5, 740, 1690, size=90)
+    elif 44.32 <= t < 46.98:                   # achha, yahan se attach karna hai
+        R.glass_pill(b, [('Achha, yahan se', 44.4), ('attach karna hai', 45.4)], t, 44.32, 540, 1500, size=66, width=800)
+    elif 46.98 <= t < 48.46:
+        R.serif_in(b, 'bahut', t, 47.0, 330, 1370, size=96)
+        R.glow_word(b, 'SUNDAR', t, 47.45, 540, 1510, size=180)
+        R.script_line(b, 'hai!', t, 47.9, 740, 1650, size=90)
+    elif 48.46 <= t < T_LAMP:                       # thank you
+        R.script_line(b, 'Thank you!', t, 48.48, 540, 1480, size=130)
     elif t >= T_END:
         R.highlight(b, 'giftyglow.com', t, T_END + 0.4, 540, 820, size=58)
-        R.script_line(b, 'Thank you!', t, 28.3, 540, 960, size=100)
+        R.script_line(b, 'Personalise yours', t, T_END + 0.6, 540, 960, size=0) if False else None
 
 # ---------- video ----------
 src = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', C + 'base.mov', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
@@ -213,10 +235,10 @@ def frame(t, raw):
         a = grade(raw.astype(np.float32))
         # punch-ins on the key moments
         if 0 <= t < 2.45: a = zoom(a, 1.0 + 0.06 * ease(t / 2.45), 540, 800)
-        elif 20.45 <= t < 23.15:
-            z = 1.0 + (0.18 * eout((t - 22.13) / 0.25) if t >= 22.13 else 0.03 * (t - 20.45) / 1.68)
+        elif 25.6 <= t < 28.9:
+            z = 1.0 + (0.18 * eout((t - 27.28) / 0.25) if t >= 27.28 else 0.03 * (t - 25.6) / 1.68)
             a = zoom(a, z, 640, 1000)
-        elif 6.20 <= t < 9.50: a = zoom(a, 1.0 + 0.05 * (t - 6.20) / 3.3, 560, 1000)
+        elif 7.0 <= t < 11.5: a = zoom(a, 1.0 + 0.05 * (t - 7.0) / 4.5, 560, 1000)
         # flash into the lamp reveal
         if t > T_LAMP - 0.12: a = a * (1 - (t - (T_LAMP - 0.12)) / 0.12)
     elif t < T_END:                               # her actual lamp: dark -> click -> glowing

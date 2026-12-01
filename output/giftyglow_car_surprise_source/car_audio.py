@@ -1,5 +1,5 @@
 import numpy as np, wave
-SR=48000; DUR=30.0; N=int(SR*DUR); B=60/70.6; rng=np.random.default_rng(5)
+SR=48000; DUR=54.2; N=int(SR*DUR); B=60/70.6; rng=np.random.default_rng(5)
 def hz(m): return 440*2**((m-69)/12)
 def add(buf,sig,at):
     i=int(at*SR)
@@ -36,15 +36,15 @@ def pop(v=0.25,f0=900):
     n=int(SR*0.12); x=np.arange(n)/SR; f=f0*np.exp(-x/0.05)+300; return v*np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-x/0.035)
 add(sfx,pop(0.22),0.02)                          # hook box pop
 add(sfx,whoosh(0.5),2.45-0.25)                  # speed-ramp entry
-add(sfx,whoosh(0.45,0.22),6.20-0.2)
+
 # riser into the reveal
 n=int(SR*0.9); r=rng.standard_normal(n); y=np.zeros(n); a=0; c=np.linspace(0.01,0.3,n)
 for i in range(n): a+=c[i]*(r[i]-a); y[i]=a
-add(sfx,0.22*y*np.linspace(0,1,n)**2.5/np.abs(y).max(),25.5-0.85)
-add(sfx,click(0.5),25.775); add(sfx,click(0.25,2000),25.87)
-x=np.arange(int(SR*0.3))/SR; add(sfx,0.03*np.sign(np.sin(2*np.pi*100*x))*np.exp(-x/0.12),25.78)
-for i,m in enumerate([88,93,95,100]): add(sfx,piano(m,1.5,0.06),25.86+i*0.05)
-add(sfx,pop(0.22,1100),27.9)
+add(sfx,0.22*y*np.linspace(0,1,n)**2.5/np.abs(y).max(),49.7-0.85)
+add(sfx,click(0.5),49.975); add(sfx,click(0.25,2000),50.07)
+x=np.arange(int(SR*0.3))/SR; add(sfx,0.03*np.sign(np.sin(2*np.pi*100*x))*np.exp(-x/0.12),49.98)
+for i,m in enumerate([88,93,95,100]): add(sfx,piano(m,1.5,0.06),50.06+i*0.05)
+add(sfx,pop(0.22,1100),52.1)
 def wr(fn,x,ch=2):
     x=np.clip(x,-1,1); w=wave.open(fn,'wb'); w.setnchannels(ch); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((np.stack([x]*ch,1)*32767).astype(np.int16).tobytes()); w.close()
