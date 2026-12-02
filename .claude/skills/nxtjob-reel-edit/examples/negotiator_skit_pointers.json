@@ -1,0 +1,12 @@
+{"_comment": "Nxtjob-3 (02-12) Negotiator skit (enacted, 50 LPA) + pointers + 2-day bootcamp",
+ "source": "drive/Nxtjob-3/IMG_3459.MP4", "source_duration": 39.98, "transcript": "src_tr.txt", "stitch": null,
+ "parts": [{"start": 0, "end": 39.98}],
+ "inserts": [
+  {"name": "neg", "kind": "agent", "file": "assets/negotiator.mp4", "ss": 2.9, "speed": 0.9, "scale": 0.42, "x": 835, "y": 380, "hide_captions": false, "start": 20.32, "end": 32.62, "_words": "Negotiator by NxtJob.ai ... like you've done this before (full cycle, corner card)"},
+  {"name": "pt1", "kind": "text", "style": "card", "lines": ["1. Real salary data"], "size": 64, "y": 1260, "start": 22.16, "end": 25.84, "_words": "real salary data before you walk in"},
+  {"name": "pt2", "kind": "text", "style": "card", "lines": ["2. Your counter script"], "size": 64, "y": 1260, "start": 25.84, "end": 27.42, "_words": "builds your counter script"},
+  {"name": "pt3", "kind": "text", "style": "card", "lines": ["3. Rehearse the pushback"], "size": 64, "y": 1260, "start": 27.42, "end": 29.32, "_words": "rehearse the pushback until it feels natural"},
+  {"name": "logo", "kind": "image", "file": "assets/nxtjob_logo.png", "card": true, "width": 560, "y": 300, "start": 33.70, "end": 35.90, "_words": "NxtJob is also hosting a 2-day bootcamp"}],
+ "sfx": {"click": "sfx/2585.mp3", "ping": "sfx/2574.mp3", "ping_at": 39.72},
+ "tail": 0.8, "caption_top": 1480, "caption_effect": "outline",
+ "phrase_fix": [["salary-based", "salary-band"], ["two -day", "2-day"], ["salary -based", "salary-band"]], "replace": [["nextjob", "NxtJob"], ["Nextjob", "NxtJob"], ["NextJob", "NxtJob"], ["Nexjob", "NxtJob"], ["networker", "Networker"], ["Rs", "rupees"]]}

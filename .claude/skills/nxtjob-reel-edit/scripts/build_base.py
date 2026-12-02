@@ -162,7 +162,7 @@ if cfg.get('zoom'):
 # ---------- base video ----------
 ST_ = ST or {}
 label = ST_.get('label', '*Stitch incoming*').replace(':', r'\:').replace("'", r"\'")
-stitch_txt = (f"drawtext=fontfile={FONT_B}:text='{label}':fontcolor=0xFFD21F:fontsize=48:"
+stitch_txt = (f"drawtext=fontfile={FONT_B}:text='{label}':fontcolor=0xFFD21F:fontsize=48:borderw=3:bordercolor=0x1A1A1A:"
               f"x=(w-text_w)/2:y={ST_.get('label_y', 1478)}")
 FILL = f'scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}'   # never stretch non-9:16 sources
 # stitch.delogo: [x, y, w, h] in the stitch clip's own pixels — blurs out a channel logo/watermark
