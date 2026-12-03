@@ -1,0 +1,14 @@
+{"_comment": "Networker reel 03-12-2026; stitch = LinkedIn Premium / RocketReach clip till 0:15",
+ "source": "drive/IMG_3548.MOV", "source_duration": 39.03, "transcript": "src_tr.txt",
+ "stitch": {"file": "drive/Reference/4_5804478529076727129.mp4", "end": 15.45, "label": "*Stitch incoming*", "label_y": 1730},
+ "parts": [{"start": 0, "end": 39.03}],
+ "inserts": [
+  {"name": "li", "kind": "image", "file": "linkedin.png", "card": true, "width": 460, "y": 230, "start": 5.90, "end": 8.00, "_words": "your expensive LinkedIn premium"},
+  {"name": "b1", "kind": "full", "file": "broll/typing.mp4", "ss": 2.0, "start": 8.00, "end": 9.90, "crop_x": 350, "_words": "or do it all by yourself manually"},
+  {"name": "logo1", "kind": "image", "file": "assets/nxtjob_logo.png", "card": true, "width": 520, "y": 230, "start": 10.40, "end": 13.20, "_words": "one gem of a tool called NxtJob.ai"},
+  {"name": "networker", "kind": "agent", "file": "assets/networker.mp4", "ss": 3.4, "start": 13.96, "end": 27.82, "_words": "Networker ... finds decision makers, personal message, follows up (full cycle)"},
+  {"name": "logo2", "kind": "image", "file": "assets/nxtjob_logo.png", "card": true, "width": 520, "y": 230, "start": 29.00, "end": 30.50, "_words": "NxtJob also hosts a workshop"}],
+ "sfx": {"click": "sfx/2585.mp3", "ping": "sfx/2574.mp3", "ping_at": 38.6},
+ "tail": 0.8, "caption_top": 400, "caption_effect": "outline",
+ "phrase_fix": [["LinkedIn premium", "LinkedIn Premium"]],
+ "replace": [["NetWorker", "Networker"], ["NextJob", "NxtJob"], ["Nextjob", "NxtJob"], ["Rs", "rupees"]]}
