@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Client Leads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working desk tool, calm and exact, every lead one glance from a sent pitch.
+   IDEA: an editor's bin: each lead is a clip with a colour label, statuses move it along a timeline.
+   PICTURE: the pipeline strip (new -> pitched -> replied -> won) over the live list of lead cards.
+   COLOUR and TYPE: plum-black ground, white ink, rose for hot, dusk for the rest; Inter Tight 300 + Inter.
+   LAYOUT: modest title, pipeline strip, filter row, then one column of cards up to 900px. */
+:root{color-scheme:dark;--bg:#1a0f1f;--panel:#24162b;--line:#3a2742;--ink:#fff;--soft:#cdbfd6;--rose:#ff8fa3;--dusk:#8f7aa8;--ok:#9be3b5}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 64px}
+h1{font:300 clamp(32px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 8px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 24px}
+.strip{display:flex;height:44px;border-radius:10px;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
+.seg{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;white-space:nowrap;padding:0 6px;color:#1a0f1f;transition:width .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 22px;color:var(--soft);font-size:14px}
+.legend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 14px Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:#1a0f1f;border-color:var(--ink)}
+input[type=search],select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input[type=search]{flex:1 1 200px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px 24px;margin-bottom:14px}
+.card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:5px;border-radius:0 4px 4px 0;background:var(--lab)}
+.card.done{opacity:.62}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--soft)}
+.pill{font-weight:600;color:#1a0f1f;background:var(--lab);border-radius:6px;padding:0 7px}
+.card h2{font:600 19px/1.3 Inter,sans-serif;margin:6px 0 2px}
+.co{color:var(--soft);margin:0 0 8px}
+.co b{color:var(--ink);font-weight:500}
+.why{font-size:14px;margin:0 0 4px}
+.watch{font-size:14px;color:var(--rose);margin:0 0 4px}
+.who{font-size:15px;margin:10px 0 6px;padding:10px 12px;border-radius:10px;background:#2d1d35}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:6px 0}
+.links a{color:var(--rose);text-underline-offset:3px;min-height:28px;display:inline-flex;align-items:center}
+.mail{display:inline-flex;gap:6px;align-items:center;font-size:14px;margin:2px 12px 2px 0}
+.mini{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 13px Inter,sans-serif;cursor:pointer}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-weight:500}
+.subj{font-size:14px;color:var(--soft);margin:4px 0}
+pre{white-space:pre-wrap;font:14px/1.55 Inter,sans-serif;background:#140b18;border-radius:10px;padding:12px;margin:6px 0;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.status button{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--soft);font:500 13px Inter,sans-serif;cursor:pointer}
+.status button[aria-pressed=true]{background:var(--dusk);color:#1a0f1f;border-color:var(--dusk)}
+textarea{width:100%;min-height:64px;margin-top:8px;resize:vertical;font-size:15px}
+.note{color:var(--soft);padding:28px 0;text-align:center}
+.foot{color:var(--soft);font-size:13px;margin-top:28px}
+@media(max-width:600px){.card{padding:16px 14px 14px 20px}.seg{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.seg{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Video client leads</h1>
+  <p class="sub" id="sub">Loading your leads…</p>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+  <div class="controls" role="toolbar" aria-label="Filter leads">
+    <div id="chips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+    <input type="search" id="q" placeholder="Search company, role, country" aria-label="Search leads">
+    <select id="sort" aria-label="Sort leads"><option value="score">Best fit first</option><option value="found">Newest first</option></select>
+  </div>
+  <div id="list"><p class="note">Loading…</p></div>
+  <p class="foot">Private to you. New leads land here after each scheduled scan; status and notes save as you change them. Email links may not open from inside this view, so addresses are shown as text with a Copy button.</p>
+</div>
+<script>
+{
+const STATUSES = [["new","New"],["pitched","Pitched"],["replied","Replied"],["won","Won"],["skip","Skip"]];
+const COLORS = {new:"#ffffff",pitched:"#8f7aa8",replied:"#ffd27a",won:"#9be3b5",skip:"#5a4663"};
+const FILTERS = [["open","To pitch"],["hot","Hot"],["pitched","Pitched"],["replied","Replied"],["won","Won"],["skip","Skipped"],["all","All"]];
+let leads = [], filter = "open", query = "", sort = "score", dbRef = null;
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => (typeof u === "string" && u.startsWith("https://")) ? u : "";
+const ago = iso => { const t = Date.parse(iso); if (!t) return ""; const d = (Date.now() - t) / 864e5; return d < 1 ? "today" : d < 2 ? "1 day ago" : Math.round(d) + " days ago"; };
+const day = iso => { const t = Date.parse(iso); return t ? new Date(t).toLocaleString(undefined, {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : ""; };
+
+function chips() {
+  $("chips").innerHTML = FILTERS.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${l}</button>`).join("");
+}
+function visible() {
+  const q = query.trim().toLowerCase();
+  return leads.filter(l => {
+    const s = l.status || "new";
+    if (filter === "open" && s !== "new") return false;
+    if (filter === "hot" && !(l.tier === "A" && s === "new")) return false;
+    if (!["open","hot","all"].includes(filter) && s !== filter) return false;
+    if (q && !`${l.company} ${l.title} ${l.location}`.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a, b) => sort === "found" ? String(b.found).localeCompare(String(a.found)) : (b.score || 0) - (a.score || 0));
+}
+function header() {
+  const n = s => leads.filter(l => (l.status || "new") === s).length;
+  const open = n("new"), hot = leads.filter(l => l.tier === "A" && (l.status || "new") === "new").length;
+  $("title").textContent = leads.length ? `${open} lead${open === 1 ? "" : "s"} waiting for a pitch` : "Video client leads";
+  const last = leads.map(l => l.found).filter(Boolean).sort().pop();
+  $("sub").textContent = leads.length ? `${hot} hot · ${leads.length} tracked · last scan ${day(last)}` : "No leads yet. The next scheduled scan adds them here.";
+  const total = Math.max(leads.length, 1);
+  $("strip").innerHTML = STATUSES.map(([k, l]) => { const c = n(k); return c ? `<div class="seg" style="width:${c / total * 100}%;background:${COLORS[k]}">${c}</div>` : ""; }).join("");
+  $("legend").innerHTML = STATUSES.map(([k, l]) => `<span><span style="color:${COLORS[k]}">■</span> ${l} <b>${n(k)}</b></span>`).join("");
+}
+function card(l) {
+  const s = l.status || "new", lab = l.tier === "A" ? "var(--rose)" : "var(--dusk)";
+  const links = [["Apply / reply", l.apply], ["Job post", l.url !== l.apply ? l.url : ""], ["Website", l.site], ["Contact page", l.contactPage],
+    ...Object.entries(l.socials || {}).map(([k, v]) => [k === "x" ? "X" : k[0].toUpperCase() + k.slice(1), v]), ["Find the decision maker", l.people]]
+    .filter(([, u]) => safeUrl(u)).map(([t, u]) => `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+  const mails = (l.emails || []).map(e => `<span class="mail">${esc(e)} <button class="mini" data-copy="${esc(e)}">Copy</button></span>`).join("");
+  return `<article class="card${["skip","won"].includes(s) ? " done" : ""}" style="--lab:${lab}" data-id="${esc(l.id)}">
+    <div class="meta"><span class="pill">${l.tier === "A" ? "Hot" : "Good"} ${esc(l.score)}</span><span>${esc(ago(l.posted) || "date n/a")}</span><span>via ${esc(l.source)}</span></div>
+    <h2>${esc(l.title)}</h2>
+    <p class="co"><b>${esc(l.company)}</b>${l.location ? " · " + esc(l.location) : ""}${l.employment ? " · " + esc(l.employment) : ""} · ${l.pay ? esc(l.pay) : "pay not stated"}</p>
+    ${l.why ? `<p class="why">${esc(l.why)}</p>` : ""}
+    ${l.watch ? `<p class="watch">Check: ${esc(l.watch)}</p>` : ""}
+    ${l.who ? `<div class="who">${esc(l.who)}</div>` : ""}
+    ${mails ? `<div>${mails}</div>` : ""}
+    <div class="links">${links}</div>
+    ${l.pitch ? `<details ${s === "new" ? "open" : ""}><summary>Pitch</summary>
+      ${l.subject ? `<p class="subj">Subject: ${esc(l.subject)}</p>` : ""}
+      <pre>${esc(l.pitch)}</pre>
+      <div class="row">${l.subject ? `<button class="mini" data-copy="${esc(l.subject)}">Copy subject</button>` : ""}<button class="mini" data-copy="${esc(l.pitch)}">Copy pitch</button>
+      ${l.dm ? `<button class="mini" data-copy="${esc(l.dm)}">Copy short DM</button>` : ""}</div>
+      ${l.dm ? `<p class="subj">Short DM: ${esc(l.dm)}</p>` : ""}
+    </details>` : ""}
+    <div class="status" role="group" aria-label="Status">${STATUSES.map(([k, t]) => `<button data-s="${k}" aria-pressed="${k === s}">${t}</button>`).join("")}</div>
+    <textarea data-note placeholder="Notes: who you contacted, when to follow up" aria-label="Notes">${esc(l.notes || "")}</textarea>
+  </article>`;
+}
+function render() {
+  header();
+  const v = visible();
+  $("list").innerHTML = v.length ? v.map(card).join("") : `<p class="note">${leads.length ? "Nothing in this view." : "No leads yet."}</p>`;
+}
+async function save(id, patch) {
+  if (!dbRef) return;
+  try { await dbRef.doc(id).update(patch); }
+  catch (e) { $("sub").textContent = e && e.code === "invalid_argument" ? "This view can't change leads (read-only)." : "Couldn't save just now; try again."; }
+}
+async function copy(btn, text) {
+  try { await navigator.clipboard.writeText(text); btn.textContent = "Copied"; }
+  catch { btn.textContent = "Select and copy by hand"; }
+  setTimeout(() => { btn.textContent = btn.dataset.label || "Copy"; }, 1600);
+}
+$("chips").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; filter = b.dataset.f; chips(); render(); });
+$("q").addEventListener("input", e => { query = e.target.value; render(); });
+$("sort").addEventListener("change", e => { sort = e.target.value; render(); });
+$("list").addEventListener("click", e => {
+  const c = e.target.closest("[data-copy]");
+  if (c) { c.dataset.label = c.dataset.label || c.textContent; copy(c, c.dataset.copy); return; }
+  const b = e.target.closest("[data-s]");
+  if (b) {
+    const id = b.closest(".card").dataset.id, l = leads.find(x => x.id === id);
+    if (l && l.status !== b.dataset.s) { l.status = b.dataset.s; render(); save(id, {status: b.dataset.s, statusAt: new Date().toISOString()}); }
+  }
+});
+$("list").addEventListener("change", e => {
+  if (!e.target.matches("[data-note]")) return;
+  const id = e.target.closest(".card").dataset.id, l = leads.find(x => x.id === id);
+  if (l && l.notes !== e.target.value) { l.notes = e.target.value; save(id, {notes: e.target.value}); }
+});
+chips();
+(async () => {
+  for (let i = 0; i < 50 && !window.claude; i++) await new Promise(r => setTimeout(r, 100));
+  const db = window.claude ? await window.claude.use("db") : null;
+  if (!db) { $("sub").textContent = "Open this page in Claude, signed in, to load your leads."; $("list").innerHTML = ""; return; }
+  dbRef = db.collection("leads");
+  const timer = setTimeout(() => { $("sub").textContent = "Your leads can't be reached yet; they will appear when the connection returns."; }, 10000);
+  dbRef.limit(1000).onSnapshot(snap => {
+    if (!snap.metadata.fromCache) clearTimeout(timer);
+    const focused = document.activeElement && document.activeElement.matches("[data-note]") ? document.activeElement.closest(".card").dataset.id : null;
+    leads = snap.docs.filter(d => d.exists).map(d => ({id: d.id, ...d.data()}));
+    if (!focused) render(); else header();
+  }, err => { clearTimeout(timer); $("sub").textContent = "Leads couldn't load in this view."; });
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Where the hunter looks. All are direct-from-company postings; no bidding marketplaces.
+
+max_age_days = 21
+
+# Workable hosts careers pages for thousands of agencies, DTC brands and startups.
+workable_queries = [
+  "short form video editor", "video editor reels", "video editor tiktok", "social media video editor",
+  "video editor youtube", "motion graphics video editor", "podcast video editor", "ugc video editor",
+  "content video editor remote", "video editor contract",
+]
+himalayas_queries = ["video editor", "short form video", "motion designer", "content producer video"]
+
+# Video-heavy startups whose own job boards are polled directly (add any company
+# whose content you love; the slug is the last part of their jobs.<ats> URL).
+[watch]
+greenhouse = ["descript", "figma", "webflow", "duolingo", "discord", "twitch", "calm", "masterclass",
+              "later", "hootsuite", "airtable", "intercom", "typeform"]
+ashby = ["elevenlabs", "synthesia", "runway", "pika", "linear", "ramp", "notion", "perplexity", "replit",
+         "lovable", "gamma", "attio", "posthog", "opusclip", "raycast", "sanity"]
+lever = ["kapwing"]

@@ -1,0 +1,76 @@
+# Your capability profile. The scorer and the pitch writer read this file.
+# NOTE: this repository is PUBLIC. Keep private things (phone, rates you don't
+# want competitors to see) out of it. Set them as environment variables instead:
+# LH_NAME, LH_EMAIL, LH_PORTFOLIO, LH_WHATSAPP. Those override the values below.
+
+[me]
+name = ""                 # e.g. "Sranjan" (or set LH_NAME)
+portfolio = ""            # one link that opens straight to your best 3 reels (Drive folder / Notion / site)
+email = ""                # reply-to address shown in pitches (or LH_EMAIL)
+location = "India"
+timezone_line = "I'm in India (IST), so edits land in your inbox before your morning stand-up."
+
+# What you have actually shipped. Each pitch cites the one closest to the lead.
+[[proof]]
+key = "short_form"
+line = "I edit talking-head explainer reels for NxtJob.ai, an AI career startup: word-timed animated captions, product screen-recording overlays, B-roll and sound design, 9:16."
+
+[[proof]]
+key = "product"
+line = "I build beat-synced product launch reels from a product's real UI and brand assets (16:9, 1:1, 4:5 and 9:16), with motion typography and optional voiceover."
+
+[[proof]]
+key = "ads"
+line = "I script and cut scroll-stopping openers (context, lean, contrarian snapback) for short-form ads and organic reels, then pace the rest for retention."
+
+[[proof]]
+key = "youtube"
+line = "I turn long-form talking-head and podcast footage into retention-paced YouTube edits plus 9:16 Shorts with animated captions."
+
+[[proof]]
+key = "medical"
+line = "I make clinical content look premium: clean anatomy diagrams, relit clinical photos and captioned explainer reels for practices and doctors."
+
+[rates]
+# Floors used to call a lead "high paying". Leads that state lower pay are dropped.
+min_hourly_usd = 20
+min_annual_usd = 30000
+min_monthly_usd = 1500
+min_per_video_usd = 30
+
+[targets]
+# Countries that usually pay in USD/GBP/EUR/AUD. Leads restricted to these are fine
+# for freelance/contract work; leads restricted to India are skipped (you have those).
+high_pay_countries = [
+  "united states", "usa", "us", "canada", "united kingdom", "uk", "england", "ireland",
+  "australia", "new zealand", "germany", "netherlands", "france", "switzerland", "sweden",
+  "norway", "denmark", "finland", "austria", "belgium", "spain", "italy", "portugal",
+  "singapore", "united arab emirates", "uae", "dubai", "israel", "japan", "hong kong",
+  "europe", "emea", "north america", "worldwide", "anywhere", "global", "remote",
+]
+# Companies you never want to see (existing clients, Indian companies, bad experiences).
+skip_companies = ["NxtJob", "Lokal App"]
+# Lead locations that mean "low budget offshore seat" for this profile.
+low_pay_markers = ["philippines", "pakistan", "bangladesh", "nigeria", "cambodia", "vietnam", "indonesia", "india"]
+
+[keywords]
+# Words in a posting that match what you do. A match in the job title counts double.
+strong = [
+  "short-form", "short form", "shortform", "reels", "reel", "tiktok", "shorts", "youtube shorts",
+  "talking head", "talking-head", "captions", "subtitles", "kinetic text", "kinetic typography",
+  "motion graphics", "after effects", "product video", "launch video", "explainer", "saas",
+  "b-roll", "broll", "hooks", "hook", "retention", "founder", "podcast clips", "clips",
+  "ugc", "ad creative", "paid social", "linkedin video", "premiere", "capcut", "descript",
+]
+medium = [
+  "video editor", "video editing", "social media", "content", "youtube", "podcast",
+  "instagram", "creator", "brand", "startup", "ai", "b2b", "marketing", "ads", "dental", "medical",
+]
+# Hard requirements you do not offer: these push a lead down hard.
+hard_no = [
+  "3d animator", "cinema 4d", "c4d", "blender", "unreal engine", "houdini", "vfx compositor",
+  "senior colorist", "colorist", "on-site only", "onsite only", "must be on set", "videographer",
+  "camera operator", "drone pilot", "wedding", "volunteer", "unpaid", "commission only",
+  "revenue share", "rev share", "equity only", "security clearance", "w-2 only",
+  "us citizens only", "must reside in the philippines",
+]
