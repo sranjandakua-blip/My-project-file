@@ -15,7 +15,7 @@ from email.message import EmailMessage
 from pathlib import Path
 
 from . import net
-from .text import key_for, url_key
+from .text import company_keys, key_for, url_key
 
 
 # ---------------- state ----------------
@@ -41,10 +41,11 @@ def save_seen(path: Path, seen: set[str], new: list[dict]):
 
 
 def lead_keys(l: dict) -> list[str]:
+    """First key is the lead's id; the company keys stop a second pitch to the same company."""
     keys = [key_for(l["company"], l["title"])]
     if l.get("url"):
         keys.append(url_key(l["url"]))
-    return keys
+    return keys + company_keys(l["company"])
 
 
 # ---------------- digest ----------------

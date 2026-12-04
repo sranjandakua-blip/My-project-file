@@ -30,6 +30,23 @@ def key_for(company: str, title: str) -> str:
     return hashlib.sha1(f"{norm(company)}|{norm(title)}".encode()).hexdigest()[:16]
 
 
+_CO_SUFFIX = re.compile(r"\b(inc|llc|ltd|limited|gmbh|ag|co|corp|corporation|agency|media|studios?|labs?|hq|the)\b")
+
+
+def company_keys(company: str) -> list[str]:
+    """Hashes of a company name, normalised so "Naïve (YC, $28.5M)" and "naive" match.
+    "Electrify / Fireship" gives one key per part."""
+    import unicodedata
+    out = []
+    for part in re.split(r"[/|]", company or ""):
+        n = unicodedata.normalize("NFKD", re.sub(r"\(.*?\)", " ", part)).encode("ascii", "ignore").decode().lower()
+        n = _CO_SUFFIX.sub(" ", re.sub(r"[^a-z0-9 ]+", " ", n))
+        n = " ".join(n.split())
+        if n:
+            out.append("c" + hashlib.sha1(n.encode()).hexdigest()[:15])
+    return out
+
+
 def url_key(url: str) -> str:
     return hashlib.sha1((url or "").split("?")[0].rstrip("/").lower().encode()).hexdigest()[:16]
 

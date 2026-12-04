@@ -24,8 +24,10 @@ for what the editor sells (the `[[proof]]` lines are the only claims you may mak
 
 ## 2. Skip repeats
 
-`db_get` the document `meta/index` on the board. Its `companies` list (lower case) is everything
-already on the board. Skip any lead whose company is on it.
+The pipeline already skips companies it has reported before. For every company you find by
+research, run `python3 lead-hunter/seen.py check "Company A" "Company B"` and drop the ones marked
+SEEN. If the artifact tools (`mcp__claude-artifacts__*`) are available, also `db_get` the document
+`meta/index` on the board: its `companies` list is everything already there.
 
 ## 3. Research beyond the pipeline (about 8 searches, standard mode)
 
@@ -90,20 +92,36 @@ emails [..], socials {..}, people (LinkedIn people-search URL), subject, pitch, 
 Then update `meta/index` (`merge`, with the `ifVersion` from your `db_get`): append the new
 companies, set `lastRun` to now and increment `runs`.
 
-If the artifact tools aren't available in this session, skip this step and put the full pitches in
-your final message instead.
+If the artifact tools aren't available in this session, skip this step: the final message
+(step 8) carries everything instead.
 
 ## 7. Save state
 
+Record every company you reported, then push only the hash file:
+
 ```bash
+python3 lead-hunter/seen.py add "Company A" "Company B"
 git add lead-hunter/state/seen.txt && git commit -m "lead-hunter: seen-state after scheduled run" && git push origin claude/optimistic-ride-wubnnp
 ```
 
-If the push is rejected, fetch and merge the branch, then push again. If it still fails, carry on:
-the board's `meta/index` still prevents repeats.
+If the push is rejected, fetch and merge the branch, then push again. If it still fails, say so in
+the final message.
 
 ## 8. Final message (it becomes the phone notification)
 
-First line: `N new leads (H hot): Company A, Company B, Company C`. Then one line per lead:
-tier, role, company, pay, and how to contact. Then the board link. If there are no new leads, say so
-in one line and stop.
+First line: `N new leads (H hot): Company A, Company B, Company C`. Then the board link
+(https://claude.ai/artifact/2ow7m5sE3U8tE3Por7cobF) if you wrote to it.
+
+Then, **if you could not write to the board**, give every lead in full, best first:
+
+```
+### <role> - <company>  (Hot|Good, <pay or "pay not stated">, <location>)
+Why: <one line>   Check: <watch, if any>
+Contact: <decision maker and how to reach them> | <emails> | Apply: <url>
+Subject: <subject>
+<pitch>
+DM: <dm, if any>
+```
+
+If you did write to the board, one line per lead is enough: tier, role, company, pay and how to
+contact. If there are no new leads, say so in one line and stop.
