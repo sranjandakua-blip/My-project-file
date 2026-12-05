@@ -34,6 +34,7 @@ CAPS = [
 ]
 COUPON = (5.38, 6.98)  # Myntra coupon codes pop up on "extra discount chahiye?"
 CAP_Y = 1060
+PHONE_START = 14.2  # reference video: phone demo starts here (after its talking head)
 BANNER_Y = 1290  # End of Reason Sale banner (from the reference), whole talking head
 
 def banner_png(src, path, width=860, border=10, radius=22):
@@ -79,9 +80,17 @@ for k, (a, b, p) in enumerate(caps, 3):
     inp += ["-loop", "1", "-t", str(END), "-i", p]
     fc.append(f"{cur}[{k}:v]overlay=0:{CAP_Y}:eof_action=pass:enable='between(t,{a},{b - 0.001})'[x{k}]")
     cur = f"[x{k}]"
+# phone demo from the reference, appended muted and caption-free
+pk = len(caps) + 3
+inp += ["-ss", str(PHONE_START), "-i", os.path.join(SRC, "ref.mp4")]
+fc.append(f"[{pk}:v]scale=1080:1920:flags=lanczos,fps={FPS},setsar=1,format=yuv420p[pv]")
+fc.append(f"{cur}format=yuv420p[thv]")
 fc.append(f"[0:a]atrim=0:{END},asetpts=PTS-STARTPTS,afade=t=out:st={END-0.04}:d=0.04,"
-          "loudnorm=I=-14:TP=-1.5:LRA=20:linear=true[aout]")
-run([*inp, "-filter_complex", ";".join(fc), "-map", cur, "-map", "[aout]", "-t", str(END),
+          "loudnorm=I=-14:TP=-1.5:LRA=20:linear=true,aformat=sample_rates=48000:channel_layouts=stereo[tha]")
+fc.append(f"[{pk}:a]volume=0,aformat=sample_rates=48000:channel_layouts=stereo[pa]")
+fc.append("[thv][tha][pv][pa]concat=n=2:v=1:a=1[vout][aout]")
+cur = "[vout]"
+run([*inp, "-filter_complex", ";".join(fc), "-map", cur, "-map", "[aout]",
      "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p", "-r", str(FPS),
      "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", final])
 print(final)
