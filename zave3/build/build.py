@@ -33,7 +33,20 @@ CAPS = [
     (16.22, END, "Poori video *end* tak dekho"),
 ]
 COUPON = (5.38, 6.98)  # Myntra coupon codes pop up on "extra discount chahiye?"
-CAP_Y = 1250
+CAP_Y = 1060
+BANNER_Y = 1290  # End of Reason Sale banner (from the reference), whole talking head
+
+def banner_png(src, path, width=860, border=10, radius=22):
+    im = Image.open(src).convert("RGBA")
+    im = im.resize((width, int(im.height * width / im.width)), Image.LANCZOS)
+    w, h = im.size; pad = 40
+    c = Image.new("RGBA", (w + 2 * (pad + border), h + 2 * (pad + border)), (0, 0, 0, 0))
+    glow = Image.new("RGBA", c.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).rounded_rectangle([pad - 6, pad - 6, c.width - pad + 6, c.height - pad + 6], radius + 8, fill=(255, 255, 255, 200))
+    c = Image.alpha_composite(c, glow.filter(ImageFilter.GaussianBlur(16)))
+    ImageDraw.Draw(c).rounded_rectangle([pad, pad, c.width - pad, c.height - pad], radius, fill=(255, 255, 255, 255))
+    m = Image.new("L", im.size, 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w, h], radius - 6, fill=255); im.putalpha(m)
+    c.alpha_composite(im, (pad + border, pad + border)); c.save(path)
 
 def card_png(src, path, width=840, radius=28):
     im = Image.open(src).convert("RGBA")
@@ -53,13 +66,16 @@ caps = []
 for i, (a, b, t) in enumerate(CAPS):
     p = os.path.join(OUT, f"cap{i:02d}.png"); caption_png(t, p); caps.append((a, b, p))
 coupon = os.path.join(OUT, "coupon.png"); card_png(os.path.join(SRC, "img.jpg"), coupon)
+banner = os.path.join(OUT, "eors_banner.png"); banner_png(os.path.join(SRC, "eors_banner.png"), banner)
 
-inp = ["-i", raw, "-loop", "1", "-t", str(END), "-i", coupon]
+inp = ["-i", raw, "-loop", "1", "-t", str(END), "-i", coupon, "-loop", "1", "-t", str(END), "-i", banner]
 fc = [f"[0:v]trim=0:{END},setpts=PTS-STARTPTS,scale=1080:1920,fps={FPS},setsar=1[v0]",
       f"[1:v]format=rgba,fade=t=in:st={COUPON[0]}:d=0.12:alpha=1[cp]",
-      f"[v0][cp]overlay=(W-w)/2:110:enable='between(t,{COUPON[0]},{COUPON[1]})'[x1]"]
-cur = "[x1]"
-for k, (a, b, p) in enumerate(caps, 2):
+      f"[v0][cp]overlay=(W-w)/2:110:enable='between(t,{COUPON[0]},{COUPON[1]})'[x1]",
+      "[2:v]format=rgba,fade=t=in:st=0:d=0.15:alpha=1[bn]",
+      f"[x1][bn]overlay=(W-w)/2:{BANNER_Y}[x2]"]
+cur = "[x2]"
+for k, (a, b, p) in enumerate(caps, 3):
     inp += ["-loop", "1", "-t", str(END), "-i", p]
     fc.append(f"{cur}[{k}:v]overlay=0:{CAP_Y}:eof_action=pass:enable='between(t,{a},{b - 0.001})'[x{k}]")
     cur = f"[x{k}]"
