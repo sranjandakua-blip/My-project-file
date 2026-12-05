@@ -68,7 +68,7 @@ def _nunito(size):
 
 
 def caption_png(text, path, size=66, maxw=880):
-    words = [(w.strip("*"), w.startswith("*")) for w in text.split()]
+    words = [(w.replace("*", ""), "*" in w) for w in text.split()]  # "*word*," keeps its punctuation
     font = _nunito(size)
     d = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
     sp = d.textlength(" ", font=font)
