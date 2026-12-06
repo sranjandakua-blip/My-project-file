@@ -1,14 +1,16 @@
 # Where the hunter looks. All are direct-from-company postings; no bidding marketplaces.
+# Only freelance/contract posts that ask for short-form video only are kept (see score.py).
 
 max_age_days = 21
 
 # Workable hosts careers pages for thousands of agencies, DTC brands and startups.
 workable_queries = [
-  "short form video editor", "video editor reels", "video editor tiktok", "social media video editor",
-  "video editor youtube", "motion graphics video editor", "podcast video editor", "ugc video editor",
-  "content video editor remote", "video editor contract",
+  "freelance short form video editor", "contract short form video editor", "freelance reels editor",
+  "freelance tiktok video editor", "contract video editor reels", "freelance ugc video editor",
+  "short form video editor contractor", "freelance video editor shorts", "video editor tiktok",
+  "short form video editor",
 ]
-himalayas_queries = ["video editor", "short form video", "motion designer", "content producer video"]
+himalayas_queries = ["short form video editor", "freelance video editor", "reels editor", "tiktok editor", "ugc video editor"]
 
 # Video-heavy startups whose own job boards are polled directly (add any company
 # whose content you love; the slug is the last part of their jobs.<ats> URL).

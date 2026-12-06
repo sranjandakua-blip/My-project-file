@@ -8,8 +8,26 @@ import re
 from .text import annualise
 
 RECRUITER = re.compile(r"recruit|staffing|talent solutions|outsourc|microsourcing|pavago|hr studio|virtual assistant|remote va|\bva\b|manpower", re.I)
-FREELANCEY = re.compile(r"contract|freelance|part[- ]time|per project|project[- ]based|temporary|fractional|retainer|per video", re.I)
-FULLTIME = re.compile(r"full[- ]time|permanent|employee", re.I)
+# Only freelance / contract work is wanted.
+FREELANCEY = re.compile(r"freelanc|contract(or)?\b|per (video|reel|clip|short|edit|project)|project[- ]based|retainer|\bgig\b", re.I)
+FULLTIME = re.compile(r"full[- ]time|permanent|\bemployee\b|\bw-?2\b|salaried", re.I)
+EMPLOYEE_PERKS = re.compile(r"401\(?k|paid time off|\bpto\b|health insurance|medical, dental|parental leave|stock options|annual salary", re.I)
+# Only short-form video work is wanted.
+SHORT = re.compile(r"short[- ]?form|\breels?\b|tiktok|youtube shorts|\bshorts\b|vertical video|9:16|\bugc\b", re.I)
+LONG = re.compile(r"long[- ]form|full[- ]length|documentar|full episodes?|podcast episodes?|webinars?|corporate videos?|trailers?|"
+                  r"feature film|tutorial videos?|course videos?|\b(10|15|20)\+?[- ]?min(ute)?s?\b|youtube videos", re.I)
+REPURPOSE = re.compile(r"(from|into|repurpos\w*|turn\w*|cut\w*( down)?|clip\w*|pull\w*|chop\w*|source)\W+(\w+\W+){0,3}$", re.I)
+
+
+def long_form_demanded(text: str) -> str:
+    """A long-form deliverable the post asks for (not long-form footage it wants cut into shorts)."""
+    for m in LONG.finditer(text):
+        before = text[max(0, m.start() - 40):m.start()]
+        after = text[m.end():m.end() + 30].lower()
+        if REPURPOSE.search(before) or re.match(r"\W*(\w+\W+){0,3}(into|to) (short|clips|reels|vertical)", after):
+            continue
+        return m.group(0)
+    return ""
 OPEN_TO_YOU = re.compile(r"worldwide|anywhere|global|\bapac\b|\basia\b|\bindia\b|all countries|any country|any timezone", re.I)
 LATAM = re.compile(r"\blatam\b|latin america|south america|\b(argentina|brazil|colombia|mexico|chile|peru)\b", re.I)
 LANG = re.compile(r"(fluent|native|bilingual)[^.\n]{0,25}(french|german|spanish|portuguese|italian|dutch|arabic|japanese|korean|mandarin|polish|turkish)", re.I)
@@ -69,10 +87,23 @@ def score(lead: dict, profile: dict, max_age_days: int = 21) -> dict:
         return {**lead, "score": -1, "reject": "not an editing role"}
     if DOMESTIC_LANG.search(title):
         return {**lead, "score": -1, "reject": "India-only (regional language)"}
+    if re.search(r"\b(für|und|mit|pour|avec|para|con|und)\b|[äöüßéèñ]", title):
+        return {**lead, "score": -1, "reject": "language requirement (non-English post)"}
     if LANG.search(title + " " + body[:1500]):
         return {**lead, "score": -1, "reject": "language requirement"}
     if PERFORMANCE.search(title + " " + body):
         return {**lead, "score": -1, "reject": "performance-only pay"}
+    # --- freelancers only, short-form only ---
+    emp_field = (lead.get("employment") or "")
+    if FULLTIME.search(emp_field + " " + title) or FULLTIME.search(body[:1500]) or EMPLOYEE_PERKS.search(body):
+        return {**lead, "score": -1, "reject": "not-freelance (employee role)"}
+    if not (FREELANCEY.search(emp_field + " " + title) or FREELANCEY.search(body)):
+        return {**lead, "score": -1, "reject": "not-freelance (no contract/freelance signal)"}
+    if not SHORT.search(title + " " + body):
+        return {**lead, "score": -1, "reject": "not-short-form"}
+    lf = long_form_demanded(title + " " + body)
+    if lf:
+        return {**lead, "score": -1, "reject": f"long-form also required ({lf})"}
     no = [k for k in kw["hard_no"] if k in title or k in body]
     if any(k in title for k in no):
         return {**lead, "score": -1, "reject": "needs " + ", ".join(no)}

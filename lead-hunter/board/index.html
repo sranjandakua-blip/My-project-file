@@ -120,6 +120,7 @@ function card(l) {
     <h2>${esc(l.title)}</h2>
     <p class="co"><b>${esc(l.company)}</b>${l.location ? " · " + esc(l.location) : ""}${l.employment ? " · " + esc(l.employment) : ""} · ${l.pay ? esc(l.pay) : "pay not stated"}</p>
     ${l.why ? `<p class="why">${esc(l.why)}</p>` : ""}
+    ${l.filteredOut ? `<p class="watch">Filtered out: ${esc(l.filteredOut)}</p>` : ""}
     ${l.watch ? `<p class="watch">Check: ${esc(l.watch)}</p>` : ""}
     ${l.who ? `<div class="who">${esc(l.who)}</div>` : ""}
     ${mails ? `<div>${mails}</div>` : ""}

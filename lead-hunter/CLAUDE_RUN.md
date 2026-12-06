@@ -1,7 +1,16 @@
 # Scheduled lead run: instructions for Claude
 
 You are acting for a freelance short-form video editor in India who wants **high-paying foreign
-clients**. Each run finds new ones, gets their contact routes, writes a personalised pitch for each,
+clients**.
+
+**Two hard rules for every lead (the editor's instructions):**
+1. **Freelancers only.** The post must hire a freelancer or contractor (freelance, contract,
+   per video / per reel / per clip, project-based, retainer). Drop full-time, part-time employee,
+   salaried or permanent roles, and posts that list employee benefits.
+2. **Short-form only.** The work must be short-form video only: Reels, TikTok, YouTube Shorts,
+   vertical clips, short ads or UGC. Drop posts that also ask for long-form YouTube videos, full
+   podcast episodes, documentaries, trailers, webinars, tutorials or corporate films. Cutting
+   long-form footage *into* short clips is fine. Each run finds new ones, gets their contact routes, writes a personalised pitch for each,
 puts them on the private Lead Board and ends with a short summary. **Never send a pitch, email or
 message yourself.** You only draft; the editor sends.
 
@@ -31,19 +40,17 @@ SEEN. If the artifact tools (`mcp__claude-artifacts__*`) are available, also `db
 
 ## 3. Research beyond the pipeline (about 8 searches, standard mode)
 
-Search for direct-hire postings from the **last 14 days**, block marketplaces
+Search for **freelance / contract short-form** postings from the **last 14 days**, block marketplaces
 (`upwork.com, fiverr.com, freelancer.com, peopleperhour.com, onlinejobs.ph, indeed.com,
 ziprecruiter.com, jooble.org, glassdoor.com`). Rotate through these angles:
 
-- short-form / reels / TikTok / Shorts editor, contract or freelance, remote "worldwide" or "anywhere"
-- founder content, B2B or podcast clip editor (agencies, creators with a team)
-- SaaS / AI startup launch videos, product demos, motion designer for SaaS reels (YC, Ashby, Teamtailor pages)
-- direct-response or UGC ad editor at a DTC or health brand
-- dental, medical or clinic content editor (agencies serving practices)
+- freelance short-form / Reels / TikTok / Shorts editor, remote "worldwide" or "anywhere"
+- freelance clip editor for founders, podcasts or creators (long-form footage cut into shorts)
+- freelance reels editor for SaaS / AI startups (UI-motion reels, short launch clips)
+- freelance short ad / UGC ad editor at a DTC or health brand
+- freelance reels editor for dental, medical or clinic content
 
-Also find **up to 3 outbound prospects** (no job post): companies that announced funding or a launch
-in the last 14 days (YC Launches, TechCrunch, Product Hunt) and clearly publish video without an
-editor (no captions, no launch video, founder talking-head clips). Mark these `source: "prospect"`.
+Do **not** add outbound prospects (companies with no job post): the editor wants job posts only.
 
 Verify every candidate by fetching the page (`python3 -c "import requests; ..."` in Bash is fine):
 it must be live, and the editor must be eligible (worldwide, "anywhere", or a contract role that
@@ -53,7 +60,7 @@ as the core job, unpaid, rev-share or pay-per-view only, pay below the floors in
 
 ## 4. Pick and enrich
 
-Keep at most 10 new leads per run, best fit first. For each, find:
+Keep at most 10 new leads per run, best fit first, and only ones that pass both hard rules. For each, find:
 
 - the decision maker (founder, head of content or marketing lead) with one web search
 - any public business email on the company's own site or in the posting

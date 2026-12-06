@@ -1,6 +1,6 @@
 # lead-hunter
 
-Finds foreign clients who are hiring a video editor right now, checks they fit what you sell and
+Finds foreign clients who are hiring a **freelance short-form** video editor right now (contract work only, Reels/TikTok/Shorts/short ads only), checks they fit what you sell and
 pay well, finds who to contact, and drafts a pitch for each one. Freelance marketplaces (Upwork,
 Fiverr, Freelancer, PeoplePerHour, OnlineJobs) are excluded on purpose.
 
@@ -8,7 +8,7 @@ Fiverr, Freelancer, PeoplePerHour, OnlineJobs) are excluded on purpose.
 
 1. **Twice a day** a scheduled Claude session follows [`CLAUDE_RUN.md`](CLAUDE_RUN.md):
    - runs the pipeline below
-   - searches the web for direct-hire posts and freshly funded startups
+   - searches the web for freelance, short-form-only job posts
    - checks each lead by hand
    - finds the decision maker
    - writes a tailored pitch
