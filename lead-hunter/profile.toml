@@ -58,9 +58,9 @@ low_pay_markers = ["philippines", "pakistan", "bangladesh", "nigeria", "cambodia
 strong = [
   "short-form", "short form", "shortform", "reels", "reel", "tiktok", "shorts", "youtube shorts",
   "talking head", "talking-head", "captions", "subtitles", "kinetic text", "kinetic typography",
-  "motion graphics", "after effects", "product video", "launch video", "explainer", "saas",
+  "motion graphics", "product video", "launch video", "explainer", "saas",
   "b-roll", "broll", "hooks", "hook", "retention", "founder", "podcast clips", "clips",
-  "ugc", "ad creative", "paid social", "linkedin video", "premiere", "capcut", "descript",
+  "ugc", "ad creative", "paid social", "linkedin video", "capcut", "alight motion", "instagram edits", "canva",
 ]
 medium = [
   "video editor", "video editing", "social media", "content", "youtube", "podcast",

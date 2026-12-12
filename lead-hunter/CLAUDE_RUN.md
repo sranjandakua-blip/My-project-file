@@ -3,7 +3,7 @@
 You are acting for a freelance short-form video editor in India who wants **high-paying foreign
 clients**.
 
-**Two hard rules for every lead (the editor's instructions):**
+**Three hard rules for every lead (the editor's instructions):**
 1. **Freelancers only.** The post must hire a freelancer or contractor (freelance, contract,
    per video / per reel / per clip, project-based, retainer). Drop full-time, part-time employee,
    salaried or permanent roles, and posts that list employee benefits.
@@ -13,6 +13,11 @@ clients**.
    long-form footage *into* short clips is fine. Each run finds new ones, gets their contact routes, writes a personalised pitch for each,
 puts them on the private Lead Board and ends with a short summary. **Never send a pitch, email or
 message yourself.** You only draft; the editor sends.
+3. **No required pro software.** The editor uses CapCut Pro, Instagram Edits, Alight Motion, Canva
+   and Claude Code. Drop any post that makes After Effects, Premiere Pro, DaVinci Resolve, Final Cut
+   Pro, Avid or Cinema 4D a requirement ("must", "required", "proficient in", "strong/solid ... skills",
+   "X years of experience with"). Keep posts where it is only "a plus", "preferred" or "or similar",
+   or where CapCut is accepted.
 
 - Lead Board artifact slug: `0ea6b3dc-fb43-4b45-9047-9d30f000d832`
   (https://claude.ai/artifact/2ow7m5sE3U8tE3Por7cobF)
@@ -60,7 +65,7 @@ as the core job, unpaid, rev-share or pay-per-view only, pay below the floors in
 
 ## 4. Pick and enrich
 
-Keep at most 10 new leads per run, best fit first, and only ones that pass both hard rules. For each, find:
+Keep at most 10 new leads per run, best fit first, and only ones that pass all three hard rules. For each, find:
 
 - the decision maker (founder, head of content or marketing lead) with one web search
 - any public business email on the company's own site or in the posting
@@ -76,8 +81,8 @@ characters or fewer. Rules:
 
 - Under about 150 words. Open with their specific need in their own words from the posting.
 - Cite the one `[[proof]]` line closest to the job. Never invent clients, numbers, tools or results.
-  If they require something the profile doesn't show (After Effects, gaming portfolio), put it in
-  `watch`, not in the pitch.
+  Never claim After Effects, Premiere Pro or other tools the editor doesn't use. If they want
+  something the profile doesn't show (a gaming portfolio, say), put it in `watch`, not in the pitch.
 - One concrete free offer tailored to them (a 20 s cut of their launch, 3 hooks on one of their ads,
   a storyboard for their product), with a turnaround time.
 - One time-zone line (India, IST) framed as a benefit for their hours.

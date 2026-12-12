@@ -19,6 +19,27 @@ LONG = re.compile(r"long[- ]form|full[- ]length|documentar|full episodes?|podcas
 REPURPOSE = re.compile(r"(from|into|repurpos\w*|turn\w*|cut\w*( down)?|clip\w*|pull\w*|chop\w*|source)\W+(\w+\W+){0,3}$", re.I)
 
 
+# Pro desktop software the editor doesn't use. A post that REQUIRES one is dropped;
+# "nice to have", "or similar" or "CapCut is fine" posts are kept.
+PRO_SOFTWARE = re.compile(r"after ?effects|\bae\b|premiere( pro)?|davinci( resolve)?|final ?cut ?pro|\bfcpx?\b|"
+                          r"\bavid\b|media composer|cinema ?4d|\bc4d\b|adobe (creative )?(cloud|suite)|photoshop|illustrator", re.I)
+MUST_WORDS = re.compile(r"\bmust\b|required|requirement|mandatory|essential|proficien|expert|mastery|advanced|strong|solid|"
+                        r"skilled|fluent|hands[- ]on|deep|extensive|\d\+? years?|experience (with|in)|knowledge of|"
+                        r"you (have|know|use)|we (need|require)|only (accept|consider)", re.I)
+OPTIONAL_WORDS = re.compile(r"nice[- ]to[- ]have|a plus|\bplus\b|bonus|preferred|ideally|not required|optional|"
+                            r"or similar|or equivalent|or any|any (editing )?(software|tool|app)|whatever|capcut|"
+                            r"tools? of (your )?choice|doesn'?t matter|such as", re.I)
+
+
+def software_required(text: str) -> str:
+    """The pro software a post makes mandatory, or '' if none is required."""
+    for sent in re.split(r"(?<=[.!?;])\s+|\n+|\s+[-•*]\s+", text):
+        m = PRO_SOFTWARE.search(sent)
+        if m and MUST_WORDS.search(sent) and not OPTIONAL_WORDS.search(sent):
+            return m.group(0)
+    return ""
+
+
 def long_form_demanded(text: str) -> str:
     """A long-form deliverable the post asks for (not long-form footage it wants cut into shorts)."""
     for m in LONG.finditer(text):
@@ -101,6 +122,9 @@ def score(lead: dict, profile: dict, max_age_days: int = 21) -> dict:
         return {**lead, "score": -1, "reject": "not-freelance (no contract/freelance signal)"}
     if not SHORT.search(title + " " + body):
         return {**lead, "score": -1, "reject": "not-short-form"}
+    sw = software_required(title + "\n" + lead["description"])
+    if sw:
+        return {**lead, "score": -1, "reject": f"software-required ({sw})"}
     lf = long_form_demanded(title + " " + body)
     if lf:
         return {**lead, "score": -1, "reject": f"long-form also required ({lf})"}
