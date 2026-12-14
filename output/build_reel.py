@@ -37,24 +37,19 @@ LUFS = {"IMG_5599": -30.6, "IMG_5623": -27.7, "IMG_5641": -28.4,
 # ---------------------------------------------------------------- B-roll (full-bleed)
 # (clip, src_from, src_to, file, file_offset, crop_x 0..1)  — anchored to the spoken words
 BROLL = [
-    ("IMG_5599", 3.14, 4.14, "c09_533", 1.0, 0.50),   # koi boundaries nahi hoti
-    ("IMG_5599", 4.56, 5.41, "c06_91", 0.5, 0.45),    # opportunities
-    ("IMG_5599", 5.76, 7.05, "c06_23", 0.5, 0.20),    # duniya ke har kone mein hain
-    ("IMG_5623", 3.13, 4.80, "c05_36", 4.0, 0.50),    # sirf ek achhe product ki nahi -> goods on the move
+    # Intro video: her face carries the reel. B-roll only where a line paints a picture,
+    # where the brief asked for it, or to hide a look-away.
+    ("IMG_5599", 3.14, 4.14, "c09_533", 1.0, 0.50),   # koi boundaries nahi hoti -> ship crossing the ocean
     ("IMG_5623", 4.86, 6.12, "gfx_connections", 0.12, 0.50),  # balki right connections
                                                       # -> original motion graphic: trade routes fanning out
     ("IMG_5623", 6.48, 7.94, "d1_60", 4.90, 0.76),    # quality aur trust ki bhi -> documents being checked & signed
     ("IMG_5623", 7.94, 9.50, "d1_60", 13.0, 0.50),    # zaroorat hoti hai / Aur yahi -> cargo being strapped down
-                                                      # (also covers a look-down)
+                                                      # (also covers her looking down at 9.1-9.5)
     ("IMG_5687", 2.40, 3.98, "c04_166", 1.0, 0.40),   # international shipments tak
-    ("IMG_5687", 5.56, 6.78, "c05_25", 1.0, 0.40),    # ki business smoothly
-    ("IMG_5687", 7.12, 8.62, "c06_50", 0.5, 0.40),    # aur frequently move kare -> straddle carrier moving boxes
-    ("IMG_5691", 1.15, 2.50, "c08_1", 0.5, 0.52),     # sirf products ko ek country se
-    ("IMG_5691", 2.50, 3.18, "c07_19", 1.0, 0.50),    # doosri country tak
-    ("IMG_5698", 1.54, 2.90, "c05_36", 0.3, 0.35),    # naye markets aur opportunities
+    ("IMG_5691", 1.15, 3.18, "c08_1", 0.5, 0.52),     # ek country se doosri country tak
     ("IMG_5698", 2.90, 4.00, "c15_40", 1.0, 0.45),    # se connect karna hai
 ]
-ENDCARD_CLIP = ("c06_6", 0.5, 0.15)
+ENDCARD_CLIP = "endcard_logo"   # client logo on navy (scripts: logo_endcard.py)
 
 # ---------------------------------------------------------------- captions
 # "pre|KEY|post" → small line above, keyword line, small line below.  Plain text → one small line.
@@ -190,16 +185,6 @@ Style: Cap,Inter Medium,{SMALL},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,
         glow_body = body.replace("\\alpha&H18&", "").replace("\\alpha&H00&", "")
         ev.append(f"Dialogue: 0,{ts(a)},{ts(b)},Cap,,0,0,0,,{glow}{glow_body}")
         ev.append(f"Dialogue: 1,{ts(a)},{ts(b)},Cap,,0,0,0,,{fx}{body}")
-    # end card title
-    t0 = AROLL_LEN + 0.25
-    ev.append(f"Dialogue: 0,{ts(t0)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1415)\\fad(250,0)\\p1\\1c&H000000&\\alpha&H80&\\bord0\\blur40}}"
-              "m -470 -130 l 470 -130 l 470 130 l -470 130{\\p0}")
-    ev.append(f"Dialogue: 1,{ts(t0)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1385)\\fad(250,0)"
-              f"\\fnInter SemiBold\\fs{KEY-4}\\fsp8\\fscx92\\fscy92\\t(0,400,\\fscx100\\fscy100)}}BLUEWIND EXPORTS")
-    ev.append(f"Dialogue: 1,{ts(t0+0.35)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1478)\\fad(300,0)"
-              f"\\fnInter\\fs38\\fsp3\\alpha&H30&}}SOURCING  ·  INTERNATIONAL SHIPMENTS")
-    ev.append(f"Dialogue: 0,{ts(t0+0.15)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1432)\\fad(300,0)"
-              f"\\p1\\1c&HFFFFFF&\\alpha&H70&\\bord0}}m -80 0 l 80 0 l 80 2 l -80 2{{\\p0}}")
     open(path, "w").write(head + "\n".join(ev) + "\n")
 
 
@@ -305,12 +290,10 @@ def build():
         fc.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=end={d:.4f},"
                   f"asetpts=PTS-STARTPTS,volume={gain:.1f}dB,afade=t=in:d=0.012,afade=t=out:st={d-0.015:.3f}:d=0.015[a{i}]")
         idx += 1
-    # end card video + silence
-    ec, off, cx = ENDCARD_CLIP
-    cmd += ["-ss", f"{off}", "-t", f"{ENDCARD+0.3}", "-i", os.path.join(CM, ec + ".mp4")]
-    fc.append(fullbleed_chain(idx, cx, ENDCARD, "ecv0", 1.10))
-    fc.append(f"[ecv0]trim=end_frame={round(ENDCARD*FPS)},setpts=PTS-STARTPTS,"
-              f"eq=brightness=-0.13:saturation=0.85,fade=t=in:d=0.25,fade=t=out:st={ENDCARD-0.45:.2f}:d=0.45[ecv]")
+    # end card: the client's logo, rendered ahead of time at 1080x1920
+    cmd += ["-t", f"{ENDCARD+0.3}", "-i", os.path.join(CM, ENDCARD_CLIP + ".mp4")]
+    fc.append(f"[{idx}:v]fps={FPS},setsar=1,format=yuv420p,trim=end_frame={round(ENDCARD*FPS)},setpts=PTS-STARTPTS,"
+              f"fade=t=in:d=0.2,fade=t=out:st={ENDCARD-0.45:.2f}:d=0.45[ecv]")
     fc.append(f"anullsrc=r=48000:cl=stereo,atrim=end={ENDCARD:.3f}[eca]")
     idx += 1
     # video and audio are joined separately: a joint concat pads a segment out to its longest
