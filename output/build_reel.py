@@ -39,14 +39,16 @@ LUFS = {"IMG_5599": -30.6, "IMG_5623": -27.7, "IMG_5641": -28.4,
 BROLL = [
     # Intro video: her face carries the reel. B-roll only where a line paints a picture,
     # where the brief asked for it, or to hide a look-away.
-    ("IMG_5599", 3.14, 4.14, "c09_533", 1.0, 0.50),   # koi boundaries nahi hoti -> ship crossing the ocean
+    ("IMG_5599", 3.14, 4.14, "gfx_boundaries", 0.0, 0.50),   # koi boundaries nahi hoti
+                                                      # -> map animation: borders around India dissolve
     ("IMG_5623", 4.86, 6.12, "gfx_connections", 0.12, 0.50),  # balki right connections
                                                       # -> original motion graphic: trade routes fanning out
     ("IMG_5623", 6.48, 7.94, "d1_60", 4.90, 0.76),    # quality aur trust ki bhi -> documents being checked & signed
     ("IMG_5623", 7.94, 9.50, "d1_60", 13.0, 0.50),    # zaroorat hoti hai / Aur yahi -> cargo being strapped down
                                                       # (also covers her looking down at 9.1-9.5)
     ("IMG_5687", 2.40, 3.98, "c04_166", 1.0, 0.40),   # international shipments tak
-    ("IMG_5691", 1.15, 3.18, "c08_1", 0.5, 0.52),     # ek country se doosri country tak
+    ("IMG_5691", 1.15, 3.18, "gfx_route", 0.0, 0.50),  # ek country se doosri country tak
+                                                      # -> map animation: route from India to Germany
     ("IMG_5698", 2.90, 4.00, "c15_40", 1.0, 0.45),    # se connect karna hai
 ]
 ENDCARD_CLIP = "endcard_logo"   # client logo on navy (scripts: logo_endcard.py)

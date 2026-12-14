@@ -6,11 +6,16 @@ Licences allow commercial use. **CC BY clips require attribution**: put the cred
 
 | Time in reel | File | Author | Licence | Source |
 |---|---|---|---|---|
-| 1.9s | Container Ship Dashcam Around The World In 70 Days Timelapse, 4k, 60fps.webm | Jonathan Fielding | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Container_Ship_Dashcam_Around_The_World_In_70_Days_Timelapse,_4k,_60fps.webm |
 | 11.8s, 13.3s | Collecting $73 Million in Import Car Taxes & Duties - Mission Ready - San Diego Field Ops - CBP.webm | U.S. Customs and Border Protection | Public domain | https://commons.wikimedia.org/wiki/File:Collecting_$73_Million_in_Import_Car_Taxes_%26_Duties_-_Mission_Ready_-_San_Diego_Field_Ops_-_CBP.webm |
 | 16.2s | 2021-05-21 赫伯羅特(承租)馬德里快輪 MADRID EXPRESS前任公司船名MSC FABIOLA (S2進港→1109碼頭) 船籍香港HKG 船東Seaspan Corporation.webm | 火車柏 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:2021-05-21_赫伯羅特(承租)馬德里快輪_MADRID_EXPRESS前任公司船名MSC_FABIOLA_(S2進港→1109碼頭)_船籍香港HKG_船東Seaspan_Corporation.webm |
-| 23.1s | Angela Oulu 20210724.webm | Estormiz | CC0 | https://commons.wikimedia.org/wiki/File:Angela_Oulu_20210724.webm |
 | 28.5s | StraddleCarrierLiftsContainerFromDoubleStackTrain.webm | 4300streetcar | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:StraddleCarrierLiftsContainerFromDoubleStackTrain.webm |
+
+## Motion graphics (original, made for this reel)
+
+- 1.9s "koi boundaries nahi hoti": map where the borders around India dissolve into one landmass (`maps_gfx.py boundaries`)
+- 23.1s "ek country se doosri country tak": map where a route draws from India to Germany (`maps_gfx.py route`)
+
+Map outlines: Natural Earth 1:10m admin-0 countries, **India point-of-view edition** (public domain, naturalearthdata.com), so India's borders follow the official Indian depiction.
 
 The 10.2s shot ("right connections": trade routes fanning out over a globe) is an original motion graphic made for this reel (`connections_gfx.py`), so it needs no credit.
 
@@ -18,7 +23,7 @@ The CBP clip is cropped so that no agency patch or insignia is in frame.
 
 Suggested credit line:
 
-> Footage: 4300streetcar, Jonathan Fielding, 火車柏 via Wikimedia Commons (CC BY). Music & SFX: Mixkit.
+> Footage: 4300streetcar, 火車柏 via Wikimedia Commons (CC BY). Music & SFX: Mixkit.
 
 ## End card
 
