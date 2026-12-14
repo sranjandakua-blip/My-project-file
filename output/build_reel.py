@@ -23,7 +23,7 @@ SEGMENTS = [  # (clip, src_in, src_out, punch-in zoom)
     ("IMG_5599", 5.76, 7.16, 1.10),
     ("IMG_5623", 0.00, 4.82, 1.00),
     ("IMG_5623", 4.82, 8.93, 1.08),
-    ("IMG_5623", 9.13, 10.42, 1.18),
+    ("IMG_5623", 9.13, 10.20, 1.18),   # ends on "kaam", before the side glance
     ("IMG_5687", 1.50, 6.83, 1.00),
     ("IMG_5687", 7.07, 8.72, 1.10),
     ("IMG_5691", 0.00, 0.77, 1.00),
@@ -42,10 +42,11 @@ BROLL = [
     ("IMG_5599", 5.76, 7.05, "c06_23", 0.5, 0.20),    # duniya ke har kone mein hain
     ("IMG_5623", 3.13, 4.80, "c05_36", 4.0, 0.50),    # sirf ek achhe product ki nahi -> goods on the move
     ("IMG_5623", 4.86, 6.12, "c01_8", 1.0, 0.40),     # balki right connections
-    ("IMG_5623", 6.48, 7.94, "c06_120", 2.5, 0.45),  # quality aur trust -> crew checking containers
+    ("IMG_5623", 6.48, 9.50, "c06_120", 1.9, 0.45),  # quality aur trust ki bhi zaroorat hoti hai / Aur yahi
+                                                      # -> crew checking containers (also covers a look-down)
     ("IMG_5687", 2.40, 3.98, "c04_166", 1.0, 0.40),   # international shipments tak
     ("IMG_5687", 5.56, 6.78, "c05_25", 1.0, 0.40),    # ki business smoothly
-    ("IMG_5687", 7.12, 8.62, "c06_50", 0.5, 0.40),    # aur efficiently move kare -> straddle carrier moving boxes
+    ("IMG_5687", 7.12, 8.62, "c06_50", 0.5, 0.40),    # aur frequently move kare -> straddle carrier moving boxes
     ("IMG_5691", 1.15, 2.50, "c08_1", 0.5, 0.52),     # sirf products ko ek country se
     ("IMG_5691", 2.50, 3.18, "c07_19", 1.0, 0.50),    # doosri country tak
     ("IMG_5698", 1.54, 2.90, "c05_36", 0.3, 0.35),    # naye markets aur opportunities
@@ -72,7 +73,7 @@ CAPS = [
     ("IMG_5687", 2.48, 3.98, "international|SHIPMENTS|tak"),
     ("IMG_5687", 4.12, 5.56, "hum log yahi ensure karte hain"),
     ("IMG_5687", 5.56, 6.78, "ki business|SMOOTHLY|"),
-    ("IMG_5687", 7.12, 8.60, "aur|EFFICIENTLY|move kare"),
+    ("IMG_5687", 7.12, 8.60, "aur|FREQUENTLY|move kare"),
     ("IMG_5691", 0.02, 0.74, "Humara focus"),
     ("IMG_5691", 1.20, 2.50, "sirf products ko|EK COUNTRY|se"),
     ("IMG_5691", 2.54, 3.18, "|DOOSRI COUNTRY|tak"),
@@ -85,7 +86,7 @@ CAPS = [
 ]
 
 # caption sizes (1080-wide canvas) — deliberately small, white only
-SMALL, KEY, KEY_TRACK = 38, 54, 3
+SMALL, KEY, KEY_TRACK = 50, 74, 3
 
 
 def qd(a, b):
@@ -168,7 +169,7 @@ Style: Cap,Inter Medium,{SMALL},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,
     for a, b, text in caption_events():
         body, _ = cap_text(text)
         mv = f"\\move(540,{y+10},540,{y},0,160)"
-        glow = f"{{\\an5{mv}\\fad(110,70)\\1c&H000000&\\3c&H000000&\\bord7\\blur12\\1a&H6A&\\3a&H8C&}}"
+        glow = f"{{\\an5{mv}\\fad(110,70)\\1c&H000000&\\3c&H000000&\\bord9\\blur14\\1a&H6A&\\3a&H8C&}}"
         fx = f"{{\\an5{mv}\\fad(110,70)\\blur0.5}}"
         # glow layer must not inherit per-part alpha overrides that would make it opaque
         glow_body = body.replace("\\alpha&H18&", "").replace("\\alpha&H00&", "")
@@ -177,13 +178,13 @@ Style: Cap,Inter Medium,{SMALL},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,
     # end card title
     t0 = AROLL_LEN + 0.25
     ev.append(f"Dialogue: 0,{ts(t0)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1415)\\fad(250,0)\\p1\\1c&H000000&\\alpha&H80&\\bord0\\blur40}}"
-              "m -380 -110 l 380 -110 l 380 110 l -380 110{\\p0}")
+              "m -470 -130 l 470 -130 l 470 130 l -470 130{\\p0}")
     ev.append(f"Dialogue: 1,{ts(t0)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1385)\\fad(250,0)"
-              f"\\fnInter SemiBold\\fs{KEY+4}\\fsp10\\fscx92\\fscy92\\t(0,400,\\fscx100\\fscy100)}}BLUEWIND EXPORTS")
-    ev.append(f"Dialogue: 1,{ts(t0+0.35)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1460)\\fad(300,0)"
-              f"\\fnInter\\fs30\\fsp4\\alpha&H30&}}SOURCING  ·  INTERNATIONAL SHIPMENTS")
-    ev.append(f"Dialogue: 0,{ts(t0+0.15)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1422)\\fad(300,0)"
-              f"\\p1\\1c&HFFFFFF&\\alpha&H70&\\bord0}}m -60 0 l 60 0 l 60 2 l -60 2{{\\p0}}")
+              f"\\fnInter SemiBold\\fs{KEY-4}\\fsp8\\fscx92\\fscy92\\t(0,400,\\fscx100\\fscy100)}}BLUEWIND EXPORTS")
+    ev.append(f"Dialogue: 1,{ts(t0+0.35)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1478)\\fad(300,0)"
+              f"\\fnInter\\fs38\\fsp3\\alpha&H30&}}SOURCING  ·  INTERNATIONAL SHIPMENTS")
+    ev.append(f"Dialogue: 0,{ts(t0+0.15)},{ts(TOTAL)},Cap,,0,0,0,,{{\\an5\\pos(540,1432)\\fad(300,0)"
+              f"\\p1\\1c&HFFFFFF&\\alpha&H70&\\bord0}}m -80 0 l 80 0 l 80 2 l -80 2{{\\p0}}")
     open(path, "w").write(head + "\n".join(ev) + "\n")
 
 
@@ -205,13 +206,26 @@ def sfx_info(sid):
     return SFX_INFO[sid]
 
 
+MAX_GAP = 0.6
+
+
+def broll_times():
+    """Output-time (t0, t1) per B-roll; a short A-roll gap between two inserts is closed
+    by extending the earlier insert up to the next one."""
+    tt = [[nearest_out(c, s0, True), nearest_out(c, s1, False)] for c, s0, s1, *_ in BROLL]
+    for i in range(len(tt) - 1):
+        gap = tt[i + 1][0] - tt[i][1]
+        if 0 <= gap < MAX_GAP:
+            tt[i][1] = tt[i + 1][0]
+    return tt
+
+
 def sfx_plan():
     """List of (sfx_id, start_time, peak_dBFS, max_len)."""
     plan = []
     whooshes = ["1492", "1490", "1461", "1471", "3115", "175", "166"]
     bro_starts = []
-    for k, (clip, s0, s1, *_rest) in enumerate(BROLL):
-        t0 = nearest_out(clip, s0, True)
+    for k, (t0, _t1) in enumerate(broll_times()):
         bro_starts.append(t0)
         sid = whooshes[k % len(whooshes)]
         pk, _, _ = sfx_info(sid)
@@ -278,8 +292,7 @@ def build():
 
     # B-roll overlays
     last = "vc0"
-    for k, (clip, s0, s1, f, off, cx) in enumerate(BROLL):
-        t0, t1 = nearest_out(clip, s0, True), nearest_out(clip, s1, False)
+    for k, ((clip, s0, s1, f, off, cx), (t0, t1)) in enumerate(zip(BROLL, broll_times())):
         d = t1 - t0
         cmd += ["-ss", f"{off:.3f}", "-t", f"{d+0.3:.3f}", "-i", os.path.join(CM, f + ".mp4")]
         fc.append(fullbleed_chain(idx, cx, d, f"bf{k}"))
