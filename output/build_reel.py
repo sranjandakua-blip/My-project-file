@@ -41,9 +41,11 @@ BROLL = [
     ("IMG_5599", 4.56, 5.41, "c06_91", 0.5, 0.45),    # opportunities
     ("IMG_5599", 5.76, 7.05, "c06_23", 0.5, 0.20),    # duniya ke har kone mein hain
     ("IMG_5623", 3.13, 4.80, "c05_36", 4.0, 0.50),    # sirf ek achhe product ki nahi -> goods on the move
-    ("IMG_5623", 4.86, 6.12, "c01_8", 1.0, 0.40),     # balki right connections
-    ("IMG_5623", 6.48, 9.50, "c06_120", 1.9, 0.45),  # quality aur trust ki bhi zaroorat hoti hai / Aur yahi
-                                                      # -> crew checking containers (also covers a look-down)
+    ("IMG_5623", 4.86, 6.12, "gfx_connections", 0.12, 0.50),  # balki right connections
+                                                      # -> original motion graphic: trade routes fanning out
+    ("IMG_5623", 6.48, 7.94, "d1_60", 4.90, 0.76),    # quality aur trust ki bhi -> documents being checked & signed
+    ("IMG_5623", 7.94, 9.50, "d1_60", 13.0, 0.50),    # zaroorat hoti hai / Aur yahi -> cargo being strapped down
+                                                      # (also covers a look-down)
     ("IMG_5687", 2.40, 3.98, "c04_166", 1.0, 0.40),   # international shipments tak
     ("IMG_5687", 5.56, 6.78, "c05_25", 1.0, 0.40),    # ki business smoothly
     ("IMG_5687", 7.12, 8.62, "c06_50", 0.5, 0.40),    # aur frequently move kare -> straddle carrier moving boxes
@@ -84,6 +86,11 @@ CAPS = [
     ("IMG_5641", 1.04, 2.48, "So, welcome to our company"),
     ("IMG_5641", 2.48, 3.95, "|BLUEWIND EXPORTS|"),
 ]
+
+# On these clips her head sits where the captions normally go, so captions that play over her
+# (not over B-roll) move up into the space above her head.
+CAP_Y_DEFAULT = 1330
+CAP_Y_FACE = {"IMG_5691": 880, "IMG_5698": 820}
 
 # caption sizes (1080-wide canvas) — deliberately small, white only
 SMALL, KEY, KEY_TRACK = 50, 74, 3
@@ -144,12 +151,20 @@ def cap_text(text):
 def caption_events():
     outs = []
     for clip, s, e, text in CAPS:
-        outs.append([nearest_out(clip, s, True), nearest_out(clip, e, False), text])
+        outs.append([nearest_out(clip, s, True), nearest_out(clip, e, False), text, clip])
     for i in range(len(outs) - 1):
         gap = outs[i + 1][0] - outs[i][1]
         if 0 < gap < 0.45:
             outs[i][1] = outs[i + 1][0]
     return outs
+
+
+def caption_y(a, b, clip):
+    """Default height over B-roll; above her head when the caption mostly plays over her."""
+    cover = sum(max(0.0, min(b, t1) - max(a, t0)) for t0, t1 in broll_times())
+    if cover >= 0.5 * (b - a):
+        return CAP_Y_DEFAULT
+    return CAP_Y_FACE.get(clip, CAP_Y_DEFAULT)
 
 
 def write_ass(path):
@@ -165,8 +180,8 @@ Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour,
 Style: Cap,Inter Medium,{SMALL},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1
 """
     ev = ["", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
-    y = 1330
-    for a, b, text in caption_events():
+    for a, b, text, clip in caption_events():
+        y = caption_y(a, b, clip)
         body, _ = cap_text(text)
         mv = f"\\move(540,{y+10},540,{y},0,160)"
         glow = f"{{\\an5{mv}\\fad(110,70)\\1c&H000000&\\3c&H000000&\\bord9\\blur14\\1a&H6A&\\3a&H8C&}}"
@@ -217,6 +232,16 @@ def broll_times():
         gap = tt[i + 1][0] - tt[i][1]
         if 0 <= gap < MAX_GAP:
             tt[i][1] = tt[i + 1][0]
+    # a B-roll that ends just short of an A-roll cut would leave a sliver of the old shot
+    # before the cut: run the B-roll on up to the cut instead
+    cuts, acc = [], 0.0
+    for _, a, b, _ in SEGMENTS:
+        acc += qd(a, b)
+        cuts.append(acc)
+    for i, (t0, t1) in enumerate(tt):
+        nxt = min((c for c in cuts if c >= t1 - 1e-6), default=None)
+        if nxt is not None and nxt - t1 < MAX_GAP and (i + 1 == len(tt) or tt[i + 1][0] >= nxt - 1e-6):
+            tt[i][1] = nxt
     return tt
 
 
@@ -233,7 +258,7 @@ def sfx_plan():
     # soft click on keyword captions that are not already on a B-roll cut
     clicks = ["2568", "1117"]
     n = 0
-    for a, b, text in caption_events():
+    for a, b, text, _clip in caption_events():
         if "|" in text and all(abs(a - t) > 0.25 for t in bro_starts):
             plan.append((clicks[n % 2], a - 0.01, -24.0, 0.4)); n += 1
     plan.append(("2655", 0.0, -16.0, 1.0))                                  # hook hit
@@ -274,7 +299,7 @@ def build():
         cy = int((zh - H) * 0.38)
         nf = round((b - a) * FPS)
         fc.append(f"[{idx}:v]scale={zw}:{zh}:flags=lanczos,crop={W}:{H}:(iw-{W})/2:{cy},fps={FPS},"
-                  f"trim=end_frame={nf},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{i}]")
+                  f"tpad=stop_mode=clone:stop_duration=0.2,trim=end_frame={nf},setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v{i}]")
         gain = TARGET_LUFS - LUFS[clip]
         d = qd(a, b)
         fc.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=end={d:.4f},"
@@ -288,7 +313,11 @@ def build():
               f"eq=brightness=-0.13:saturation=0.85,fade=t=in:d=0.25,fade=t=out:st={ENDCARD-0.45:.2f}:d=0.45[ecv]")
     fc.append(f"anullsrc=r=48000:cl=stereo,atrim=end={ENDCARD:.3f}[eca]")
     idx += 1
-    fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + "[ecv][eca]" + f"concat=n={n+1}:v=1:a=1[vc0][vo_raw]")
+    # video and audio are joined separately: a joint concat pads a segment out to its longest
+    # stream, which slipped a frame of gap in after some 24fps clips and threw the B-roll cuts
+    # off by one frame. Frames are renumbered so the timeline is exactly frame / FPS.
+    fc.append("".join(f"[v{i}]" for i in range(n)) + "[ecv]" + f"concat=n={n+1}:v=1:a=0,setpts=N/({FPS}*TB)[vc0]")
+    fc.append("".join(f"[a{i}]" for i in range(n)) + "[eca]" + f"concat=n={n+1}:v=0:a=1[vo_raw]")
 
     # B-roll overlays
     last = "vc0"
