@@ -27,6 +27,22 @@ SEGMENTS = [
 LUFS = {"IMG_5599": -30.6, "IMG_5623": -27.7, "IMG_5641": -28.4,
         "IMG_5687": -24.3, "IMG_5691": -24.0, "IMG_5698": -24.0}
 
+# B-roll (Mixkit free license), anchored to the words it illustrates in the A-roll
+STOCK = os.path.join(ROOT, "stock", "hd")
+BROLL = [
+    ("IMG_5599", 3.14, 4.14, "34352", 3.0),   # koi boundaries nahi hoti -> earth from space
+    ("IMG_5599", 5.83, 7.05, "12742", 2.0),   # duniya ke har kone mein -> world map
+    ("IMG_5623", 3.13, 4.80, "45847", 1.0),   # sirf ek achhe product ki nahi -> warehouse stock
+    ("IMG_5623", 4.86, 6.12, "46755", 1.5),   # balki right connections -> handshake
+    ("IMG_5623", 6.48, 7.94, "4705", 3.0),    # quality aur trust -> quality check
+    ("IMG_5687", 2.40, 3.98, "35347", 5.0),   # international shipments -> container ship
+    ("IMG_5687", 5.56, 6.78, "36309", 1.0),   # business smoothly -> port terminal
+    ("IMG_5687", 7.12, 8.62, "28000", 4.0),   # efficiently move kare -> plane take-off
+    ("IMG_5691", 1.15, 3.18, "35869", 2.0),   # ek country se doosri country tak -> container ship deck (top-down)
+    ("IMG_5698", 1.54, 2.90, "26770", 3.0),   # naye markets aur opportunities -> network globe
+]
+CARD_W, CARD_H, CARD_Y = 900, 1125, 337
+
 # captions: (clip, src_start, src_end, text)   -- text follows what is actually spoken
 CAPS = [
     ("IMG_5599", 1.05, 1.80, "Aaj ke time mein"),
@@ -60,13 +76,18 @@ CAPS = [
 ]
 
 
+def qd(a, b):
+    """Segment length rounded to whole output frames."""
+    return round((b - a) * FPS) / FPS
+
+
 def src_to_out(clip, t):
     """Map a source timestamp to the output timeline (None if it falls in a cut)."""
     acc = 0.0
     for c, a, b, _ in SEGMENTS:
         if c == clip and a - 1e-6 <= t <= b + 1e-6:
-            return acc + (t - a)
-        acc += b - a
+            return acc + min(t - a, qd(a, b))
+        acc += qd(a, b)
     return None
 
 
@@ -82,8 +103,8 @@ def nearest_out(clip, t, prefer_after=True):
             if prefer_after and a >= t:
                 return acc
             if not prefer_after and b <= t:
-                best = acc + (b - a)
-        acc += b - a
+                best = acc + qd(a, b)
+        acc += qd(a, b)
     return best
 
 
@@ -132,23 +153,40 @@ def build():
     cmd = ["ffmpeg", "-v", "error", "-stats", "-y"]
     fc = []
     for i, (clip, a, b, z) in enumerate(SEGMENTS):
-        cmd += ["-ss", f"{a:.3f}", "-t", f"{b-a:.3f}", "-i", os.path.join(RAW, clip + ".mov")]
+        cmd += ["-ss", f"{a:.3f}", "-t", f"{b-a+0.15:.3f}", "-i", os.path.join(RAW, clip + ".mov")]
         zw, zh = int(round(W * z / 2) * 2), int(round(H * z / 2) * 2)
         cy = int((zh - H) * 0.38)  # bias crop upward so faces stay in frame
         fc.append(
             f"[{i}:v]scale={zw}:{zh}:flags=lanczos,crop={W}:{H}:(iw-{W})/2:{cy},"
-            f"fps={FPS},setsar=1,format=yuv420p"
-            + (f",fade=t=out:st={b-a-0.30:.3f}:d=0.30" if i == len(SEGMENTS) - 1 else "") + f"[v{i}]")
+            f"fps={FPS},trim=end_frame={round((b-a)*FPS)},setpts=PTS-STARTPTS,setsar=1,format=yuv420p"
+            + (f",fade=t=out:st={qd(a, b)-0.30:.3f}:d=0.30" if i == len(SEGMENTS) - 1 else "") + f"[v{i}]")
         gain = TARGET_LUFS - LUFS[clip]
-        dur = b - a
+        dur = qd(a, b)
         fc.append(
-            f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,volume={gain:.1f}dB,"
+            f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,apad,atrim=end={qd(a, b):.4f},asetpts=PTS-STARTPTS,volume={gain:.1f}dB,"
             f"afade=t=in:d=0.012,afade=t=out:st={dur-(0.35 if i == len(SEGMENTS) - 1 else 0.015):.3f}:d={0.35 if i == len(SEGMENTS) - 1 else 0.015}[a{i}]")
     n = len(SEGMENTS)
-    total = sum(round((b - a) * FPS) for _, a, b, _ in SEGMENTS) / FPS
-    fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc][ac]")
+    total = sum(qd(a, b) for _, a, b, _ in SEGMENTS)
+    fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[vc0][ac]")
+    last = "vc0"
+    for k, (clip, s0, s1, sid, off) in enumerate(BROLL):
+        t0 = nearest_out(clip, s0, True)
+        t1 = nearest_out(clip, s1, False)
+        d = t1 - t0
+        j = n + k
+        cmd += ["-ss", f"{off:.3f}", "-t", f"{d+0.2:.3f}", "-i", os.path.join(STOCK, sid + ".mp4")]
+        fc.append(
+            f"[{j}:v]fps={FPS},setsar=1,split[bs{k}][fs{k}];"
+            f"[bs{k}]crop=ih*9/16:ih,scale={W}:{H},boxblur=40:2,eq=brightness=-0.20:saturation=0.75[bb{k}];"
+            f"[fs{k}]crop=ih*4/5:ih,scale=w='{CARD_W}*(1+0.06*t/{d:.3f})':h=-2:eval=frame:flags=lanczos,"
+            f"crop={CARD_W}:{CARD_H}[fc{k}];"
+            f"[bb{k}][fc{k}]overlay=x={(W-CARD_W)//2}:y={CARD_Y},format=yuv420p,"
+            f"setpts=PTS-STARTPTS+{t0:.4f}/TB[br{k}];"
+            f"[{last}][br{k}]overlay=enable='between(t,{t0:.4f},{t1-0.001:.4f})':eof_action=pass[ov{k}]")
+        last = f"ov{k}"
+        print(f"  B-roll {sid}: {t0:.2f}-{t1:.2f}s")
     fc.append(
-        "[vc]eq=contrast=1.04:saturation=0.94:gamma=0.99,"
+        f"[{last}]eq=contrast=1.04:saturation=0.94:gamma=0.99,"
         "vignette=angle=PI/5:mode=forward,"
         f"ass={ass}:fontsdir=/usr/share/fonts[vout]")
     fc.append(
