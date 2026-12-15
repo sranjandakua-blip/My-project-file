@@ -127,6 +127,57 @@ def ns_curve(s, D):
     return pts
 
 
+def zoom_t(s, D):
+    """zoom factor expression over the shot; "z_ease": "out" = fast snap that settles (punch),
+    "in" = slow start that accelerates, default linear"""
+    z0, z1 = s.get("z", [1.0, 1.0])
+    u = f"min(t/{D:.4f}\\,1)"
+    e = s.get("z_ease")
+    if e == "out":
+        u = f"(1-pow(1-{u}\\,3))"
+    elif e == "in":
+        u = f"pow({u}\\,3)"
+    return f"({z0}+({z1}-{z0})*{u})"
+
+
+def fx_chain(s, D):
+    """intro effects, applied after the grade:
+    mb_in / mb_out : {"dir": "h"|"v", "t": 0.12}  directional motion blur on the first / last frames
+    invert         : seconds of inverted (negative) frames at the start, a glitch hit
+    glow           : 0..1 bloom strength
+    shake          : px amplitude of an impact shake that decays over the shot
+    pulse          : n brightness pulses spread over the shot (strobe on the beat)"""
+    vf = []
+    for key, at_end in (("mb_in", False), ("mb_out", True)):
+        m = s.get(key)
+        if not m:
+            continue
+        m = m if isinstance(m, dict) else {}
+        tt, hz = m.get("t", 0.12), m.get("dir", "h") == "h"
+        for k, size in enumerate((44, 24, 10)):
+            a, b = tt * k / 3, tt * (k + 1) / 3
+            if at_end:
+                a, b = D - tt * (3 - k) / 3, D - tt * (2 - k) / 3
+                size = (10, 24, 44)[k]
+            sx, sy = (size, 1) if hz else (1, size)
+            vf.append(f"avgblur=sizeX={sx}:sizeY={sy}:enable='between(t\\,{a:.3f}\\,{b:.3f})'")
+    if s.get("invert"):
+        vf.append(f"negate=enable='lt(t\\,{s['invert']:.3f})'")
+    if s.get("pulse"):
+        n = s["pulse"]
+        vf.append(f"eq=brightness='0.28*lt(mod(t*{n}/{D:.4f}\\,1)\\,0.18)':eval=frame")
+    if s.get("glow"):
+        vf.append(f"split[gA][gB];[gB]gblur=sigma=28[gC];[gA][gC]blend=all_mode=screen:all_opacity={s['glow']}")
+    if s.get("shake"):
+        a = s["shake"]
+        ov = 1 + 2.4 * a / W
+        vf.append(f"scale=w='trunc({W}*{ov:.4f}/2)*2':h='trunc({H}*{ov:.4f}/2)*2'")
+        ex = f"exp(-t*4)"
+        vf.append(f"crop={W}:{H}:x='(iw-{W})/2+{a}*{ex}*sin(2*PI*t*13.1)*cos(2*PI*t*3.3)':"
+                  f"y='(ih-{H})/2+{a}*{ex}*sin(2*PI*t*11.3+1.7)'")
+    return vf
+
+
 def render_ext(s, D, nframes, out):
     p = s["ext"]
     sp = s.get("sp", [[0, 1], [1, 1]])
@@ -134,10 +185,15 @@ def render_ext(s, D, nframes, out):
     need = pts[-1][0]
     vf = [f"setpts='{setpts_expr(pts)}/TB'", f"fps={FPS}:round=near",
           f"scale={W}:{H}:flags=lanczos", "unsharp=5:5:0.8:5:5:0"]
+    if s.get("z") and s["z"] != [1.0, 1.0]:
+        zt = zoom_t(s, D)
+        vf.append(f"scale=w='trunc({W}*{zt}/2)*2':h='trunc({H}*{zt}/2)*2':eval=frame:flags=bicubic")
+        vf.append(f"crop={W}:{H}:'(in_w-{W})/2':'(in_h-{H})/2'")
     if s.get("look") == "bw":
         vf.append(BW)
     if s.get("flash"):
         vf.append(f"eq=brightness='{s['flash']}*max(0\\,1-t/0.16)':eval=frame")
+    vf += fx_chain(s, D)
     vf += ["tpad=stop_mode=clone:stop_duration=2", "format=yuv420p"]
     script = out + ".vf"
     open(script, "w").write(",".join(vf))
@@ -147,8 +203,8 @@ def render_ext(s, D, nframes, out):
 
 
 def render_img(s, D, nframes, out):
-    z0, z1 = s.get("z", [1.0, 1.07])
-    zt = f"({z0}+({z1}-{z0})*min(t/{D:.4f}\\,1))"
+    s = dict(s, z=s.get("z", [1.0, 1.07]))
+    zt = zoom_t(s, D)
     vf = [f"scale=-2:{H}:flags=lanczos", f"crop={W}:{H}", "fps=25",
           f"scale=w='trunc({W}*{zt}/2)*2':h='trunc({H}*{zt}/2)*2':eval=frame:flags=bicubic",
           f"crop={W}:{H}:'(in_w-{W})/2':'(in_h-{H})/2'", "unsharp=5:5:0.6:5:5:0"]
@@ -156,6 +212,7 @@ def render_img(s, D, nframes, out):
         vf.append(BW)
     if s.get("flash"):
         vf.append(f"eq=brightness='{s['flash']}*max(0\\,1-t/0.10)':eval=frame")
+    vf += fx_chain(s, D)
     vf.append("format=yuv420p")
     script = out + ".vf"
     open(script, "w").write(",".join(vf))
@@ -206,7 +263,7 @@ def render_shot(s, D, nframes, out):
               f"x='(iw-ow)*{fx}':y='(ih-oh)*{fy}'")
     vf.append(f"scale={W}:{H}:flags=lanczos")
     if z0 != 1.0 or z1 != 1.0:
-        zt = f"({z0}+({z1}-{z0})*min(t/{D:.4f}\\,1))"
+        zt = zoom_t(s, D)
         vf.append("format=gbrp10le")
         vf.append(f"scale=w='trunc({W}*{zt}/2)*2':h='trunc({H}*{zt}/2)*2':eval=frame:flags=bicubic")
         vf.append(f"crop={W}:{H}:'(in_w-{W})*{fx}':'(in_h-{H})*{fy}'")
@@ -219,6 +276,7 @@ def render_shot(s, D, nframes, out):
         vf.append(f"eq=brightness='{fl}*max(0\\,1-t/0.16)':eval=frame")
     if s.get("whip"):
         vf.append(f"avgblur=sizeX=36:sizeY=2:enable='gte(t\\,{D - 0.13:.3f})'")
+    vf += fx_chain(s, D)
     if FINISH:
         vf.append(FINISH)
     vf.append("tpad=stop_mode=clone:stop_duration=2")
