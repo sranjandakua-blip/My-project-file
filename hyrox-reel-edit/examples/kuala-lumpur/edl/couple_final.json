@@ -451,5 +451,14 @@
  "grade": "none",
  "finish": false,
  "nearest": true,
- "mix": "build/couple_trial7/mix.wav"
+ "mix": "build/couple_trial7/mix.wav",
+ "raw_dir": "raw",
+ "clip_glob": "A_0021C{c}A*.MP4",
+ "rotate": "transpose=2",
+ "landscape": [
+  "651",
+  "652",
+  "653",
+  "694"
+ ]
 }

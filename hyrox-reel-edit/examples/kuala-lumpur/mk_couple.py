@@ -29,7 +29,8 @@ body = []
 for s in v4["shots"][4:]:          # approved v4 couple sequence from the drop on (no fast cuts)
     s = copy.deepcopy(s); s.pop("look", None); s["grade"] = "body"
     body.append(s)
-E = dict(v4, out="out/couple_trial7.mp4", b0=37, drop_beat=61, grade="none", finish=False, nearest=True,
+E = dict(v4, out="out/couple_trial7.mp4", b0=37, drop_beat=61, grade="none", finish=False, nearest=True, raw_dir="raw", clip_glob="A_0021C{c}A*.MP4",
+         rotate="transpose=2", landscape=["651", "652", "653", "694"],
          mix="build/couple_trial7/mix.wav", shots=intro + body)
 json.dump(E, open(f"{W}/couple_trial7.json", "w"), indent=1)
 print(len(E["shots"]), sum(s["b"] for s in E["shots"]))

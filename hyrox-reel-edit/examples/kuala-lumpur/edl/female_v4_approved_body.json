@@ -198,5 +198,14 @@
   "b": 4,
   "title": "",
   "sub": ""
- }
+ },
+ "raw_dir": "raw",
+ "clip_glob": "A_0021C{c}A*.MP4",
+ "rotate": "transpose=2",
+ "landscape": [
+  "651",
+  "652",
+  "653",
+  "694"
+ ]
 }

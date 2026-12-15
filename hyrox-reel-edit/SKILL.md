@@ -1,262 +1,259 @@
 ---
 name: hyrox-reel-edit
-description: Edit raw HYROX race footage (HYROX Kuala Lumpur, Canon 100fps rotated clips) into 9:16 beat-synced Instagram reels (couple, female "Partner", male "Jason") in the approved style. The intro is black and white with fast cuts, the KL banner hyperlapse, board-photo flash cuts and letter-by-letter HYROX. After the drop, each shot plays at normal speed and then snaps into slow-mo, with a subtle contrast and vibrance grade, real SFX, and a HYROX / KUALA LUMPUR CTA. Use it to re-cut, fix or extend these reels, or to make new HYROX event reels in the same style.
+description: Edit raw HYROX race footage into 9:16 beat-synced Instagram reels (couple, female, male) in the user's approved style. The intro is black and white with fast cuts, an event-banner hyperlapse, board-photo flash cuts, letter-by-letter HYROX and the race-start smoke. After the drop, each station plays at normal speed and then snaps into slow-mo, with a subtle contrast and vibrance grade, SFX from the user's library, and a HYROX / <CITY> CTA. Every job brings its own raw Drive folder and its own "files not to use" list, and the shots are picked fresh from that footage. Use it for any new HYROX event edit, or to re-cut or fix one.
 ---
 
-# HYROX reel edit (Kuala Lumpur): full playbook
+# HYROX reel edit: playbook
 
-This file records everything learnt while making the approved finals:
-- **`couple reel final.mp4`**
-- **`Jason final.mp4`** (male)
-- **`Partner final.mp4`** (female)
+This is a reusable style and workflow. **Each new edit has its own raw folder and its own list of clips not to use.** So never reuse clip numbers from an earlier job: log the new footage, pick shots from it, and build the reels with the bundled tools. The first job (HYROX Kuala Lumpur, Dec 2026) is kept in `examples/kuala-lumpur/` as the worked reference.
 
-Follow it so that a new session produces the same result without repeating the feedback rounds.
-
-Bundled with this file:
-- `scripts/`: the renderer, the sound-design mixer, the CTA and helper scripts.
-- `edl/`: the exact shot lists (EDLs) of the three finals and of the approved v4 bodies.
-- `assets/`:
-  - `cta.png`
-  - `raw_clips_drive_ids.tsv`: the Drive IDs of the 62 usable raw clips.
-  - `sfx_library_picks.tsv`
-  - `shotlog.md`
+```
+hyrox-reel-edit/
+  SKILL.md
+  scripts/      lsdrive.py  exclude.py  dl.sh  log_clips.py  strips.sh  motion.py
+                build_edl.py  reel.py  sfx.py  sfx2.py  thr_sfx.py  cta_png.py  cta.py  set_workdir.sh
+  templates/    plan_template.json     (the approved reel structure with blanks to fill)
+  assets/       cta.png (KL)  sfx_library_picks.tsv
+  examples/kuala-lumpur/   final EDLs, generators, shot log, clip IDs (reference only)
+```
 
 ---
 
-## 1. Deliverables and specs
+## 0. Start of every job: collect the inputs
+
+Get these from the user's message, or ask in one short question if any are missing:
+
+| Input | Notes |
+|---|---|
+| **Raw folder** (Drive link) | It changes every job. It usually holds `Videos/` and maybe `Photos/`. |
+| **Files not to use** | A PDF, list, screenshot or doc, usually in the edit folder. It changes every job. **Every clip on it is banned.** |
+| Edit / reference folder | References, `Music`, SFX library link, sequence reference. |
+| Music | One track per reel. Never reuse an earlier job's music unless asked. |
+| Reels wanted + athletes | E.g. couple / female / male; how to recognise each athlete. |
+| Event city | For the CTA (`HYROX` / `<CITY>`) and the banner / board shots. |
+| Station sequence | Default: 1 SkiErg → 2 Sled Push → 3 Sled Pull → 4 Burpee Broad Jumps → 5 Rowing → 6 Farmers Carry → 7 Sandbag Lunges → 8 Wall Balls → Finish. Follow the job's sequence reference if it differs. |
+| Final file names | E.g. `couple reel final`, `<Name> final`. |
+
+If the user says "wait for my command", prepare everything (download, log, plan) but don't render until they say go.
+
+---
+
+## 1. Job workflow (commands)
+
+Use a work dir `W` (for example `<scratchpad>/W`). If you use the bundled KL example files, first run `bash scripts/set_workdir.sh <scratchpad>` to repoint their old absolute paths.
+
+1. **List the raw folder:** `python3 -I scripts/lsdrive.py <rawFolderId> > W/listing.tsv`.
+   - This works for public folders; it reads `embeddedfolderview`.
+   - For private folders, use the Google Drive connector `search_files` with `'<folderId>' in ancestors`.
+2. **Apply the "files not to use" list:**
+   - Download the PDF or list (gdown, or the Drive connector's `download_file_content`).
+   - Run `python3 -I scripts/exclude.py W/listing.tsv W/notuse.pdf -o W/usable.tsv`. It reads PDF text, scanned PDFs and images (via OCR) and plain text.
+   - It matches by file name **and** clip number. It prints `N videos, X excluded, Y usable`, plus any names in the document that matched no file. **Show the user the excluded numbers if anything looks off.**
+   - It writes `usable.tsv` and `usable_excluded.txt`. `build_edl.py` refuses any plan that uses an excluded clip.
+3. **Download the usable clips:** `bash scripts/dl.sh W/usable.tsv W/raw`.
+   - This works for public files (gdown, 4 at a time). Private files need the Drive connector, one at a time.
+   - Download only the usable clips.
+4. **Probe and log the footage:** `python3 -I scripts/log_clips.py W/raw W/log --rotate transpose=2`.
+   - Read `W/log/clips.tsv` for size, fps, duration and codec, then view every `W/log/sheets/<key>.jpg`.
+   - Choose the rotation from the first sheet: `transpose=2` for the KL Canon, otherwise `transpose=1` or `none`. Re-run if the sheets come out sideways.
+   - Write `W/shotlog.md` with: station → clips, athlete(s) in each, good moments (source seconds), action peaks, and the special shots: countdown, race-start smoke, event banner/board, finish board, celebration/CTA shot.
+   - Note bad moments: bystander blocking, athlete out of frame, shaky, drinking/eating, unflattering.
+   - Use `RAW=W/raw ROT=transpose=2 bash scripts/strips.sh out.jpg "<key> <start> <dur>" …` for 10 fps strips to find exact in/peak times.
+5. **Music:**
+   - Beat grid: `librosa.beat.beat_track` → JSON list of beat times (`W/mus/<reel>_beats.json`).
+   - Pick `b0` (the beat where the reel starts, about 10–12 s before the track's drop) and `drop_beat` (the big drop). Intro = `drop_beat − b0` beats: 20–24.
+6. **Inserts and photos:**
+   - Event banner hyperlapse and letter-by-letter HYROX clip: from the job's references, or the KL Threads video if the user wants the same ones.
+   - Board photos: the city banner / board JPGs from the raw `Photos`, resized to ~1600 px wide.
+   - Letter clicks: `python3 -I scripts/thr_sfx.py <letters.mp4> <t0> <t1> <speed> W/mus/thr_letters_sfx_<speed>.wav`.
+7. **Plan each reel:**
+   - Copy `templates/plan_template.json` to `W/<reel>_plan.json` and fill every `CLIP`, `in`, `peak` and photo from the shot log.
+   - Set `clip_glob` (how a clip key maps to a file name), `rotate` and `landscape` for this camera.
+   - Then run `python3 -I scripts/build_edl.py W/<reel>_plan.json`. It checks:
+     - intro beats = drop − b0;
+     - no excluded clips;
+     - no placeholders left;
+     - every clip key resolves to exactly one file;
+     - the music is long enough.
+8. **Render:** `python3 -I scripts/reel.py W/<reel>.json`. This takes 8–12 min per reel; run reels in parallel.
+   - `reel.py W/<reel>.json 3,7` re-renders only segments 3 and 7.
+   - `999` = re-concat and remux only.
+9. **Sound:**
+   - `HYROX_SFX_LIB=<lib dir> python3 -I scripts/sfx2.py W/<reel>.json` (or set `sfx_lib` in the plan).
+   - Then `python3 -I scripts/reel.py W/<reel>.json 999` to mux the mix.
+10. **CTA and final export:**
+    - `python3 -I scripts/cta_png.py W/cta.png "<CITY>"`.
+    - Then `python3 -I scripts/cta.py W/out/<reel>.mp4 "exports/<final name>.mp4" <cta_t0> W/cta.png`.
+    - `cta_t0` = `t0` of the last shot before the end card, from `W/build/<reel>/timeline.json`.
+11. **QA (§7), then send** with SendUserFile (`display: render`).
+
+**Deleting a shot the user flags** (they often send a screenshot):
+1. Find it by matching the frame to the contact sheets or the timeline.
+2. Remove it from the plan and give its beats to the neighbouring shots, so the total and the intro beat count stay the same.
+3. Rebuild the EDL.
+4. Re-render from that segment index onwards, because later segment numbers shift. Then rerun sfx2 → `999` → cta.
+
+Add the clip and moment to the job's "avoid" notes so it never comes back.
+
+---
+
+## 2. Output specs
 
 | Item | Value |
 |---|---|
-| Reels | Couple, Female ("Partner"), Male ("Jason"). One reel per athlete type. |
-| Final file names | `couple reel final.mp4`, `Partner final.mp4`, `Jason final.mp4` |
-| Format | 1080×1920 (9:16), 25 fps, H.264 High, `-crf 18 -maxrate 16M -bufsize 32M -preset slow`, yuv420p, `+faststart` |
-| Audio | AAC 256k 48 kHz, loudness **−14 LUFS** with true peak ≈ −1 dB (`cta.py` does it) |
-| Length | ~54–60 s |
-| CTA | "HYROX", then "KUALA LUMPUR" below, centre aligned. The **HYROX ink width must equal the KUALA LUMPUR width exactly** (the user marked this with red lines). See §8. |
-| Station order | 1 SkiErg → 2 Sled Push → 3 Sled Pull → 4 Burpee Broad Jumps → 5 Rowing → 6 Farmers Carry → 7 Sandbag Lunges → 8 Wall Balls → Finish |
+| Format | 1080×1920, 25 fps, H.264 High, `-crf 18 -maxrate 16M -bufsize 32M -preset slow`, yuv420p, `+faststart` |
+| Audio | AAC 256k 48 kHz, **−14 LUFS**, true peak ≈ −1 dB (done by `cta.py`) |
+| Length | ~54–60 s: intro ~11 s, then 8 stations + finish + CTA, then a 4–6 beat black end card |
+| CTA | "HYROX" above "<CITY>", centred. **The HYROX ink width must equal the city line width exactly** (`cta_png.py` does it). It fades in at the start of the last shot with a 38 % dim, and holds over the end card. |
 
-Keep exports out of git: add `exports/` to `.git/info/exclude`. Don't commit large media.
+Keep exports out of git (`exports/` in `.git/info/exclude`). Don't commit media.
 
 ---
 
-## 2. Source material (Google Drive)
+## 3. The approved style (apply to every job)
 
-| What | Where / how |
+### Intro (b0 → drop): black and white, fast cuts, about 24 beats
+
+The order is in `templates/plan_template.json`:
+1. Event banner hyperlapse (1.5–2 beats).
+2. **4 board-photo flash cuts** (0.5 beat each, white flash, slow push-in).
+3. **Countdown**: steady part only, sped up 1.6–1.9×.
+4. Athlete running / tunnel shots (1–2 beats each).
+5. A burst of 4 × 0.5-beat station clips.
+6. **Letter-by-letter HYROX** (3–4 beats).
+7. Race-start smoke (1 beat, flash).
+8. Running shot and close-up, then a burst of 6–8 × 0.5-beat station clips into the drop.
+
+Rules for the intro:
+- Each reel's intro uses **its own athlete's clips** and a **different photo set and order**.
+- Label shots with `"_"`: the SFX mixer keys on `letters` and `smoke` in the label.
+- Not wanted: hyperlapses of other events (e.g. the "HYROX WORLD" arch), and shaky countdown sections.
+
+### Body (from the drop): no fast cuts
+
+- One hero shot per station, in station order, 3–6 beats each.
+- **Speed: normal 1×, then a sudden 4-frame snap into 0.25× slow-mo, landing on a beat at the action peak** (`peak` = source second of the action, `drop_b` ≈ 1 beat).
+- Add a `whip` on 2–3 transitions.
+- Then the finish / results board, then the CTA shot (a celebration: both jumping for the couple; a smile or breath for solo reels), then the black end card.
+- Each reel uses different clips per station where the footage allows.
+- Show the reel's own athletes, not other racers.
+
+### Colour and sharpness
+
+| Section | Filter |
 |---|---|
-| HYROX edit folder (references, music, SFX, PDF) | `https://drive.google.com/drive/folders/1MzrLpKH9rVJkQ1QFLPzId2LTJ5Hyv7j_`. Subfolders: `Music`, `Reference`, `Reference for the sequence of clips`, `Speed Curve`. Files: `Files not to use_….pdf`, `Copy of Copy of 500+ Sound Effects - Google Drive.mht`. |
-| Raw videos (current) | `https://drive.google.com/drive/folders/1_w23qiQdyaGSfBrSy8ObEPskHB-W9B4g` (public). Contains `Videos/` and `Photos/`. |
-| Raw (original, older) | `https://drive.google.com/drive/folders/1NiBIf8iAXfv63r27S2PC8Ud2bxmrx41Y`. Contains `Videos/` and `Photos/` (~415 JPGs 2G2A0182–0593). **Not link-public.** |
-| SFX library | The `.mht` is a saved page pointing at the public Drive folder `1NxGgnC9LGQC7GphWjvv5k87-maAo1F7M` ("500+ Sound Effects"). Its folders: Anime, Atmosphere, Camera Effects, Cinematic SFX, Electric, Fire, Funny, Glitch, Hits, MEME, Other, Risers, Transition SFX, UI, Whoosh. |
-| Threads reference | `https://www.threads.com/share/BAVjufoH-Z` (carousel "A few of my shoot in Hyrox Kuala Lumpur"). yt-dlp can't fetch it; the `/embed` page HTML contains the cdninstagram `.mp4` URLs. Use **v1.mp4** (41.7 s, 720×1280, 30 fps). |
+| Intro (everything, including inserts and photos) | `hue=s=0,eq=contrast=1.32:brightness=-0.05,curves=all='0/0 0.2/0.09 0.55/0.5 1/0.96'` |
+| Body | `eq=contrast=1.12:brightness=-0.012,curves=all='0/0 0.08/0.055 0.5/0.5 0.92/0.95 1/1',vibrance=intensity=0.22` |
+| Sharpen | `unsharp=5:5:0.9:5:5:0` (footage), 0.8 (upscaled inserts), 0.6 (photos) |
+| Never | Cinematic LUT on the body, vignette, grain, frame blending |
 
-**Downloading**
+`build_edl.py` sets these: intro → `look:"bw"`, body → `grade:"body"`, `grade:"none"`, `finish:false`, `nearest:true` (`fps=25:round=near`, never `tmix`/`framerate`, so it stays sharp).
 
-- **Public files:** `python3 -m gdown "https://drive.google.com/uc?id=<ID>" -O out`. Run 4–6 downloads in parallel (`scripts/dl.sh`).
-- **Listing a public folder** (no API needed): `python3 -I scripts/lsdrive.py <folderId>`. It reads `https://drive.google.com/embeddedfolderview?id=<id>` recursively.
-- **Non-public files** (the original raw `Photos`): gdown fails with "Cannot retrieve the public link". Use the Google Drive connector `download_file_content(fileId)` one file at a time; the image is saved under `tool-results/`. Use `search_files` with `'<folderId>' in ancestors` and page with `nextPageToken`.
-- **Excluded clips** (from `Files not to use` PDF). **Never use:** 607 613 615 625 629 634 639 641 649 650 654 658 663 665 669 671 672 676 677 678 680 682 684 685 686 695 698.
-- **Usable clips:** the 62 listed in `assets/raw_clips_drive_ids.tsv` (file names `A_0021C<num>A…_CANON.MP4`).
+### Sound
 
----
+- **Music damping (light):** before the drop, a 3.8 kHz low-pass at −3 dB, opening through 6.5 kHz and 11 kHz to full over the last 2 beats. Heavy muffling was rejected.
+- **SFX from the user's library** (the "500+ Sound Effects" Drive folder `1NxGgnC9LGQC7GphWjvv5k87-maAo1F7M`, linked by the `.mht` in the KL edit folder; picks in `assets/sfx_library_picks.tsv`, saved as `<Folder>_<file name>` with spaces → `_`). Each is aligned on its loudest sample.
 
-## 3. Raw footage facts (important for rendering)
-
-- Canon, **2048×1080, 10-bit 4:2:2 (yuv422p10le), bt709**, shot **rotated 90°**. Use `transpose=2` (→1080×2048), then `crop=1080:1920:0:(2048-1920)*y`.
-- **Landscape clips:** 651, 652, 653, 694. Use `crop=608:1080:(2048-608)*x:0` then scale to 1080×1920. Clip 694 (both jumping) uses `x=0.48`.
-- **Frame rates:** mostly 100 fps. 606, 608, 609, 610, 611 are 50 fps; 632 is 150 fps.
-- **Slow-mo:** 0.25× on 100 fps gives exact frames (`fps=25:round=near`, no blending). 50 fps clips use 0.5×.
-- **Zoom/punch-in bug:** with no LUT in the chain, scaling the 10-bit 4:2:2 frames per frame (`scale … eval=frame`) produces garbage yellow/purple frames. **Always insert `format=gbrp10le` before the zoom scale** (already in `reel.py`).
-- **Sharpness rule:** never blend frames. Use `nearest: true` in the EDL: `fps=25:round=near` everywhere, with no `tmix` or `framerate`. Sharpen with `unsharp=5:5:0.9:5:5:0` (footage) and `unsharp=5:5:0.8` (upscaled 720p inserts).
-- **Countdown clip 606:** 0.4–2.5 s is **too shaky** (the user rejected it). Use the **steady part from 2.85 s** (it shows "2", "1", then the start surge at ~4.7 s). The race-start smoke in 606 is at ~9.0 s.
-- **Athletes:**
-  - Couple: man in red/coral tee with a cap or headband, woman (blonde, headband, glasses) in a coral top.
-  - Female reel = the woman.
-  - Male reel = "Jason" (the man).
-- **HYROX patch:** there is no actual HYROX patch on the athletes. The arm patch on 667@10.3 reads "amazfit". The red event wristband appears at 667@8.8, 688 and 693. These were used as the "patch" shots.
-
-### Clip log by station (see `assets/shotlog.md`)
-
-| Station | Clips |
-|---|---|
-| Start / crowd / smoke | 606, 608, 618, 619 |
-| SkiErg | 609 610 611 612 614 616 617 |
-| Sled push | 620 621 622 623 624 |
-| Sled pull | 626 627 628 |
-| Running / roxzone | 630 631 632 637 638 640 659 668 670 |
-| Burpee broad jumps | 635 636 |
-| Rowing | 642–648, 651–653, 655 |
-| Farmers carry | 657 660 661 662 |
-| Sandbag lunges | 664 666 667 |
-| Wall balls | 673 674 675 679 |
-| Finish / board | 683 (FINISH results board), 687, 688, 690 (HYROX KUALA LUMPUR board), 691, 692, 693, 694 (both jumping, landscape), 696, 699 |
-
-Known bad moments (bystander blocking, or athlete out of frame), so don't use them:
-- female 627@16.5
-- male 630@9.2 and 647@8.0
-- couple 640@3.6 and 627@19.0
-
----
-
-## 4. Music
-
-Use only the three uploaded tracks (never the earlier music). Beat grids are in `mus3/<name>_beats.json` (librosa beat times).
-
-| Reel | Track | BPM | Beat (s) | b0 (music start beat) | Drop beat | Intro length |
-|---|---|---|---|---|---|---|
-| Couple | couple.wav | 136 | 0.441 | **37** | **61** | 24 beats (~10.7 s) |
-| Female (Partner) | female.wav | 123 | 0.487 | **40** | **64** | 24 beats (~11.7 s) |
-| Male (Jason) | male.wav | 107.7 | 0.558 | **69** | **89** | 20 beats (~11.2 s) |
-
-All cuts land on tracked beats; fractional beats (0.5) are interpolated.
-
----
-
-## 5. Approved edit structure
-
-### 5a. Intro (before the drop): **black and white, fast cuts**
-
-Template (couple shown; female/male use **their own** running and station clips, with a different photo set and order):
-
-1. **HYROX KUALA LUMPUR banner hyperlapse**: Threads v1 **0.00–0.80 s** (ext insert), 1.5–2 beats.
-2. **4 board-photo flash cuts**, 0.5 beat each, white flash 0.5 plus a slow push-in. They are from the original raw `Photos` (2G2A0218 and 0220–0229 are the HYROX / KUALA_LUMPUR banner shots).
-   - Couple: 0221, 0228, 0227, 0218.
-   - Partner: 0223, 0229, 0225, 0220.
-   - Jason: 0224, 0228, 0226, 0218.
-3. **Countdown**: 606 from **2.85 s**, 2–2.5 beats, sped up 1.6–1.9×.
-4. Athlete running / tunnel shots, 1–2 beats each.
-5. Burst of 4 × 0.5-beat station clips.
-6. **Letter-by-letter HYROX**: Threads v1 **5.73–7.45 s**. Speed so it fills 3–4 beats (couple 4 b at 0.975×, Partner 3.5 b at 1.007×, Jason 3 b at 1.03×).
-7. Race-start smoke: 606 @ 9.0 s, 1 beat, flash.
-8. Running shot, then a burst of 6–8 × 0.5-beat station clips into the drop.
-
-The intro beat total must equal `drop − b0` exactly; the generators assert it.
-
-**Rejected / removed:**
-- The yellow **HYROX WORLD arch hyperlapse** (ref2 17.8 s). The user said "don't include".
-- The AQPV LUT in the intro: it was replaced by B&W.
-
-### 5b. Body (from the drop): approved **v4 sequence**, no fast cuts
-
-- Each shot is a "hero": **normal 1× speed, then a sudden 4-frame snap into 0.25× slow-mo, landing on a beat at the action peak** (`peak` = source time of the action, `drop_b` = 1 beat into the shot). Some shots end with a **whip** (speed 5× + horizontal `avgblur` for the last ~0.13 s).
-- Shots are 3–6 beats long. The exact lists are in `edl/*_v4_approved_body.json` (the user approved the couple sequence first; female/male were then given different clips per station).
-- Ending, every reel: **finish board 683** → CTA shot.
-  - Couple CTA shot: 694 both jumping together, `x=0.48`, 6 beats.
-  - Partner CTA shot: 688 @12.0 (breathe).
-  - Jason CTA shot: 693 @10.0 (smile).
-- **Jason: do NOT use clip 688 (drinking from a cup)**. The user removed it. Its 2 beats went +1 to the 2nd wall-ball shot and +1 to the finish board.
-- After the last shot: 4–6 beat black end card (`end` item). The CTA stays over it.
-
-### 5c. Speed language (learnt from the references)
-
-The references are mostly "normal speed → sudden slow". The intro uses fast real-time cuts with 0.2–0.5 s micro-bursts, like the Threads video (136 BPM, median shot ≈ 0.43 s).
-
----
-
-## 6. Colour
-
-| Section | Look |
-|---|---|
-| Intro (all shots, including inserts and photos) | **B&W:** `hue=s=0,eq=contrast=1.32:brightness=-0.05,curves=all='0/0 0.2/0.09 0.55/0.5 1/0.96'` |
-| Body | **Subtle grade only** (the raw looks flat, so add a bit of contrast and vibrance): `eq=contrast=1.12:brightness=-0.012,curves=all='0/0 0.08/0.055 0.5/0.5 0.92/0.95 1/1',vibrance=intensity=0.22` |
-| Never | Cinematic LUT on the body, vignette, film grain (the user asked to remove them). |
-
-History, so you don't repeat it:
-1. The first grade was a dark moody look.
-2. The user then asked for less vignette, more vibrance and more sharpness.
-3. Next came the AQPV-matched LUT (Lab histogram matching against ref3, AQPV).
-4. Then: remove the LUT completely.
-5. Then: keep the LUT in the intro.
-6. Finally: intro in B&W, body with the subtle grade above.
-
----
-
-## 7. Sound design
-
-- **Music damping (light, not heavy):** before the drop, the music is low-passed (2nd-order filter at 3.8 kHz) and turned down 3 dB. Over the last 2 beats it opens through 6.5 kHz and 11 kHz to full, reaching full at the drop. The user rejected the heavy version (420 Hz low-pass, −7 dB).
-- **SFX come from the user's library** (`assets/sfx_library_picks.tsv`). Each is aligned on its loudest sample to the cue time.
-
-| Moment | SFX file (library folder / name) | Gain |
+| Cue | Sound | Gain (dB) |
 |---|---|---|
-| First frame | Cinematic SFX / Copy of Hit Impact Slam 01.wav | −7 dB |
-| Board photo flashes | Camera Effects / Camera Flash.mp3 (first photo), then mixkit-camera-shutter-hard-click-1430.mp3 on each | −9 / −8 |
-| Intro cuts ≥1 beat | Whoosh / 13 Quick Deep.wav, then 15 Quick A.wav, alternating | −11 |
-| 0.5-beat bursts | Transition SFX / click-for transitions.MP3 | −13 |
-| Letter entry | Whoosh / 23 Whip Hit.wav | −11 |
-| Letter clicks | **from the Threads reference audio**: `thr_sfx.py` (high-pass 1.4 kHz + median-filter percussive separation) on v1 5.73–7.45 s, resampled to the letter clip's speed | −3 |
-| Race-start smoke | Cinematic SFX / Copy of H2W Burst Impact Steam Release 01.wav | −5 |
-| Into the drop | Risers / Riser Short 01.wav (peak on the drop), then Copy of Bass Hit.wav (first 3 s) + Hit Impact Slam 01 on the drop | −7 / −4 / −8 |
-| Body slow-mo snaps | Hits / Essential Hit 2.wav | −16 (keep subtle) |
-| Whips | Whoosh / 25 Cool Whip A.wav | −12 |
+| First frame | Hit Impact Slam 01 | −7 |
+| Photos | Camera Flash (first), shutter hard-click (each) | −9 / −8 |
+| Intro cuts ≥1 beat | 13 Quick Deep / 15 Quick A, alternating | −11 |
+| 0.5-beat bursts | click-for transitions | −13 |
+| Letters | 23 Whip Hit + letter clicks extracted from the reference audio | −11 / −3 |
+| Smoke | H2W Burst Impact Steam Release | −5 |
+| Drop | Riser Short 01 (peak on drop) + Bass Hit (3 s) + Impact Slam | −7 / −4 / −8 |
+| Body slow-mo snaps | Essential Hit 2 | −16 |
+| Whips | 25 Cool Whip A | −12 |
+
+If the job has a different SFX folder, pick equivalents and keep the same cue map and gains.
 
 ---
 
-## 8. CTA
+## 4. Footage handling (check per camera)
 
-- `scripts/cta_png.py out.png` makes a transparent 1080×1920 PNG:
-  - "HYROX" in Inter-Bold, letter-spaced, binary-searched so its **ink width equals "KUALA LUMPUR"** (Inter-Medium 58 px, tracking 0.32× size). The two lines' left and right edges align.
-  - Gap 46 px, soft shadow.
-- `scripts/cta.py in.mp4 out.mp4 <cta_start_seconds> cta.png`:
-  - Fades in a 38 % black dim and the PNG at the **start of the last (CTA) shot**; they hold through the black end card.
-  - Then measures loudness, normalises to −14 LUFS and does the final encode.
-- CTA start times in the finals: couple 48.74 s, Partner 55.24 s, Jason 54.89 s. Read it from `build/<name>/timeline.json` (t0 of the last non-end shot).
-
----
-
-## 9. Pipeline (commands)
-
-Working dir `W`. Scripts and EDLs hardcode `/tmp/claude-0/s/385846606383/scratchpad/W` (SFX library at `…/scratchpad/dl_sfx/lib`). In a new session, first run **`bash scripts/set_workdir.sh <your scratchpad>`**: it rewrites all paths and creates the folder layout. Layout:
-- `W/raw/` (clips)
-- `W/mus3/` (`couple|female|male.wav` + `_beats.json`)
-- `W/thr/v1.mp4`
-- `W/r/` (references)
-- `W/photos_board/2G2A0xxx.jpg`
-- `W/gt/cta.png`
-
-1. Download raw clips, music, Threads v1, board photos and the SFX picks (§2). Exclude the PDF list.
-2. Make the beat grids, e.g. `librosa.beat.beat_track` → beat times JSON.
-3. Make the letter SFX:
-   - `python3 -I scripts/thr_sfx.py thr/v1.mp4 5.73 7.45 0.975 mus3/thr_letters_sfx.wav` (couple).
-   - Repeat with `1.007` → `thr_letters_sfx_1.007.wav` (Partner) and `1.030` → `thr_letters_sfx_1.030.wav` (Jason).
-4. Generate the EDLs:
-   - `python3 -I scripts/mk_couple.py` writes `couple_trial7.json`.
-   - `python3 -I scripts/mk_female_male.py` writes `female_trial7.json` and `male_trial7.json`.
-   - Or use `edl/*_final.json` directly.
-5. Render the video and the beat timeline: `python3 -I scripts/reel.py <edl>.json [i,j,…]`.
-   - With an index list, only those segments are re-rendered; the others are reused from `build/<name>/sNN.mp4`.
-   - Pass `999` to only re-concat and remux.
-6. Sound: `python3 -I scripts/sfx2.py <edl>.json`. It writes `build/<name>/mix.wav`. Then run `reel.py <edl>.json 999` to mux it in.
-7. CTA and final encode: `python3 -I scripts/cta.py out/<name>.mp4 "exports/<Final name>.mp4" <cta_t0> gt/cta.png`.
-
-**EDL fields** (`reel.py`):
-- Top level: `b0`, `drop_beat`, `music`, `beats`, `mix`, `grade:"none"`, `finish:false`, `nearest:true`, `end:{b}`.
-- Real-time shot: `{"c":"612","in":2.4,"b":1}`. Optional: `sp` (speed curve `[[u,speed],…]`), `z:[z0,z1]` zoom, `x`/`y` framing 0–1, `look:"bw"`, `grade:"body"`, `flash`.
-- Hero shot: `{"c":"622","peak":7.8,"b":4,"drop_b":1,"slow":0.25,"whip":true}`.
-- External insert: `{"ext":"…/thr/v1.mp4","in":5.73,"b":4,"sp":[[0,0.975],[1,0.975]]}`.
-- Photo: `{"img":"…/2G2A0228.jpg","b":0.5,"flash":0.5,"z":[1.12,1.2]}`.
-
-Rendering a reel takes about 8–12 min on 4 cores. Render female and male in parallel; for small changes, re-render only the affected segments.
+- **Rotation:** the KL Canon was 2048×1080 10-bit 4:2:2, shot sideways, so it used `rotate:"transpose=2"`. Set `rotate` per job, after looking at `log_clips.py` sheets. Per-shot override: `"rot"`.
+- **Landscape shots** (truly horizontal framing): list them in `landscape`. They are not rotated, and a 9:16 window is cut at `x`.
+- `reel.py` takes the largest 9:16 window of any input size, framed by `x`/`y`, and scales it to 1080×1920.
+- **Frame rate:** 0.25× slow-mo needs ≥100 fps for clean frames. 50 fps clips: use `slow:0.5`. Read the fps in `clips.tsv`.
+- **10-bit zoom bug:** per-frame scaling of 10-bit 4:2:2 corrupts colour (yellow/purple). `reel.py` inserts `format=gbrp10le` before any zoom. Keep it.
+- **Clip keys:** `"c"` is a short key, e.g. Canon `A_0021C612A…MP4` → `612`. The file is found with `clip_glob`, `"A_0021C{c}A*.MP4"` for KL. Otherwise `*C{c}A*` then `*{c}*` are tried, and the match must be unique.
+- **Countdown clips** are often shaky at the start. Measure or eyeball them and use only the steady part. (KL: 606 from 2.85 s.)
 
 ---
 
-## 10. QA checklist (do this before sending)
+## 5. EDL / plan reference
 
-- Contact sheet of the intro (`fps=4`, tile) and of the body (`fps=1`). Check:
-  - no corrupted (yellow/purple) frames;
-  - the athlete is in frame and not blocked;
-  - the intro is fully B&W and colour starts exactly at the drop.
-- The countdown is steady (606 from 2.85 s).
-- The CTA is centred, HYROX is the same width as KUALA LUMPUR, and it holds to the end.
-- Audio: −14 LUFS. The intro sits ~5–6 dB under the body (music arrangement plus light damping), not more. The drop opens up.
-- No excluded clips. No 688 in Jason's reel. No HYROX WORLD arch clip.
-- Name the files exactly as requested and send them with SendUserFile (`display: render`).
+- **Plan top level:**
+  - `name`, `music`, `beats`, `b0`, `drop_beat`
+  - `raw_dir`, `clip_glob`, `rotate`, `landscape`
+  - `excluded`, `sfx_lib`, `letters_sfx`, `end_beats`, `fade_out`
+  - `intro[]`, `body[]`
+- **Shots:**
+  - Cut: `{"c":"612","in":2.4,"b":0.5}`
+  - Speed: `{"c":"606","in":2.85,"b":2.5,"sp":[[0,1.6],[1,1.6]]}`
+  - Hero: `{"c":"622","peak":7.8,"b":4,"drop_b":1,"slow":0.25,"whip":true}`
+  - Insert: `{"ext":"inserts/letters.mp4","in":5.73,"b":4,"sp":[[0,0.975],[1,0.975]]}`
+  - Photo: `{"img":"photos_board/X.jpg","b":0.5,"flash":0.5,"z":[1.12,1.2]}`
+  - Optional on any shot: `x`, `y` (0–1 framing), `z` [start, end] push-in, `flash`, `_` label.
+- `reel.py` writes `build/<name>/timeline.json` with `t_music0`, `total`, `drop_t` and the t0/t1 of every shot. It is used by sfx2 and for the CTA time.
 
-## 11. User preferences learnt (follow these)
+---
 
-- Wants the reference level: "normal → sudden slow" speed ramps, sharp visuals, vibrant but not over-graded colour.
-- Intro: fast cuts, B&W, HYROX / KUALA LUMPUR identity (banner hyperlapse, board photos, letter-by-letter HYROX). After the intro: **no fast cuts**.
-- Each reel should feel different: a different intro photo set and order, and its own athlete's clips in the intro.
-- Use the user's own SFX library rather than synthesised sounds; keep the letter clicks from the Threads reference.
-- Don't damp the opening music heavily.
-- Remove shaky or awkward clips when flagged (606 shaky start; Jason drinking 688).
-- Wait for an explicit go-ahead when the user says "wait for my command".
-- Mention rights: the Threads hyperlapse and letter clips belong to the Threads creator (@jamil_ahwali); the user needs permission before posting publicly.
+## 6. User preferences (from all the KL feedback rounds)
+
+- Match the reference level: "normal → sudden slow" speed ramps, sharp picture, vibrant but not over-graded colour.
+- Intro: fast cuts, B&W, event identity (banner hyperlapse, board photos, letter-by-letter HYROX). **After the intro: no fast cuts.**
+- Each reel feels different: its own athlete in the intro, a different photo set, different station clips.
+- Use the user's own SFX library and keep the letter clicks from the reference. Light music damping only.
+- CTA: just "HYROX", then the city below, centre aligned, with equal widths.
+- Remove shaky, awkward or off-brand moments when flagged (KL: shaky countdown start, athlete drinking from a cup).
+- Name the finals exactly as asked. Send the trial files with the date in the name: `HYROX_<City>_<Reel>_reel_TRIAL<n>_<dd-mm-yyyy>.mp4`.
+- Wait when told "wait for my command".
+- Rights: inserts taken from someone else's post (e.g. the KL Threads clips by @jamil_ahwali) need the creator's permission before posting publicly. Remind the user.
+
+---
+
+## 7. QA before sending
+
+- Contact sheets of the final: intro at `fps=4`, body at `fps=1`. Check:
+  - no corrupted frames;
+  - the right athlete is in frame and not blocked;
+  - the intro is fully B&W and colour starts exactly on the drop;
+  - no flagged or excluded clip (`build_edl.py` checks exclusions; eyeball flagged shots);
+  - the countdown is steady;
+  - the CTA is centred, the widths match, and it holds to the end.
+- Audio: −14 LUFS. The intro sits ~5–6 dB under the body, and the drop opens up.
+- Report anything you couldn't avoid, e.g. bursts that show other racers.
+
+---
+
+## 8. Worked example: HYROX Kuala Lumpur (Dec 2026)
+
+Reference only; a new job has different clips. See `examples/kuala-lumpur/`:
+- `edl/couple_final.json`, `partner_female_final.json`, `jason_male_final.json`: the exact approved finals.
+- `edl/*_v4_approved_body.json`: the approved body sequences.
+- `mk_couple.py`, `mk_female_male.py`: the generators used then.
+- `shotlog.md`, `raw_clips_drive_ids.tsv`: the KL footage log and the 62 usable clips.
+
+Key facts:
+- **Folders:**
+  - Edit/reference folder: `1MzrLpKH9rVJkQ1QFLPzId2LTJ5Hyv7j_`.
+  - Raw folder: `1_w23qiQdyaGSfBrSy8ObEPskHB-W9B4g` (89 videos).
+  - Older raw folder with private Photos: `1NiBIf8iAXfv63r27S2PC8Ud2bxmrx41Y`. Its board photos are 2G2A0218 and 0220–0229.
+- **Excluded clips** (from `Files not to use….pdf`): 607 613 615 625 629 634 639 641 649 650 654 658 663 665 669 671 672 676 677 678 680 682 684 685 686 695 698.
+- **Music:**
+
+  | Reel | Track | Tempo | b0 | Drop beat |
+  |---|---|---|---|---|
+  | Couple | couple.wav | 136 BPM | 37 | 61 |
+  | Female (Partner) | female.wav | 123 BPM | 40 | 64 |
+  | Male (Jason) | male.wav | 107.7 BPM | 69 | 89 |
+
+- **Inserts:** Threads `BAVjufoH-Z` v1.mp4. Banner hyperlapse 0.0–0.8 s; letters 5.73–7.45 s at speeds 0.975 / 1.007 / 1.03.
+- **Special clips:**
+  - Countdown 606 from 2.85 s (smoke at 9.0 s).
+  - Finish board 683.
+  - CTA shots: couple 694 (both jumping, landscape, x 0.48); Partner 688@12; Jason 693@10.
+  - Jason: no 688 (drinking).
+- **CTA start times:** couple 48.74 s, Partner 55.24 s, Jason 54.89 s.

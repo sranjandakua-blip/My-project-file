@@ -26,7 +26,17 @@ import json, math, os, subprocess, sys, glob
 
 W, H, FPS = 1080, 1920, 25
 RAW = None
-LANDSCAPE = {"651", "652", "653", "694"}
+# Per-job settings (set from the EDL in main()):
+#   raw_dir    folder with the raw clips (default <edl dir>/raw)
+#   clip_glob  pattern that turns a clip key into a file, e.g. "A_0021C{c}A*.MP4" (default: try
+#              "*C{c}A*" then "*{c}*" over video files; must match exactly one file)
+#   rotate     filter that makes the camera's sideways clips upright: "transpose=2" (KL Canon),
+#              "transpose=1", "hflip,vflip" or "none" (already upright)
+#   landscape  list of clip keys that are true landscape shots: not rotated, 9:16 centre-crop at x
+LANDSCAPE = set()
+CLIP_GLOB = None
+ROTATE = "transpose=2"
+VIDEO_EXT = (".mp4", ".mov", ".mxf", ".m4v", ".avi", ".mts")
 
 G4 = "lut3d=file=/tmp/claude-0/s/385846606383/scratchpad/W/lut/aqpv.cube:interp=tetrahedral,curves=all='0/0.02 0.25/0.27 0.5/0.535 1/1'"
 G4_LUT = G4
@@ -40,9 +50,16 @@ FINISH = "vignette=angle=PI/7,noise=alls=2.5:allf=t"
 
 
 def clip_path(c):
-    g = glob.glob(os.path.join(RAW, f"A_0021C{c}A*.MP4"))
-    assert g, c
-    return g[0]
+    c = str(c)
+    pats = [CLIP_GLOB] if CLIP_GLOB else ["*C{c}A*", "*{c}*"]
+    for pat in pats:
+        g = sorted(x for x in glob.glob(os.path.join(RAW, pat.format(c=c)))
+                   if x.lower().endswith(VIDEO_EXT) and not x.endswith(".part"))
+        if len(g) == 1:
+            return g[0]
+        if len(g) > 1 and CLIP_GLOB:
+            raise SystemExit(f"clip key {c!r} matches {len(g)} files with {pat}: {g[:3]}")
+    raise SystemExit(f"clip key {c!r}: no unique file in {RAW} (set clip_glob in the EDL)")
 
 
 def probe(p):
@@ -172,7 +189,8 @@ def render_shot(s, D, nframes, out):
         tin = max(0, dur - 0.05 - need)
     z0, z1 = s.get("z", [1.0, 1.0])
     fx, fy = s.get("x", 0.5), s.get("y", 0.5)
-    land = s["c"] in LANDSCAPE
+    land = str(s["c"]) in LANDSCAPE
+    rot = s.get("rot", "none" if land else ROTATE)
     exact = "_drop" in s and abs(s.get("slow", 0.25) * fps_in / FPS - round(s.get("slow", 0.25) * fps_in / FPS)) < 1e-6
     resamp = f"fps={FPS}:round=near" if exact else f"framerate=fps={FPS}:scene=100"
     realtime = "_drop" not in s and all(abs(v - 1) < 1e-6 for _, v in sp)
@@ -181,13 +199,12 @@ def render_shot(s, D, nframes, out):
     elif realtime:
         resamp = f"tmix=frames={max(1, round(fps_in / FPS / 2))},fps={FPS}:round=near"
     vf = [f"setpts='{setpts_expr(pts)}/TB'", resamp]
-    if land:
-        cw = int(1080 * 1080 / 1920) // 2 * 2  # 608
-        vf.append(f"crop={cw}:1080:{int((2048 - cw) * fx)}:0")
-        vf.append(f"scale={W}:{H}:flags=lanczos")
-    else:
-        vf.append("transpose=2")  # 1080x2048 portrait
-        vf.append(f"crop={W}:{H}:0:{int((2048 - H) * fy)}")
+    if rot and rot != "none":
+        vf.append(rot)  # make the clip upright (KL Canon: 2048x1080 -> 1080x2048)
+    # biggest 9:16 window of whatever size the clip is, framed by x/y, then to 1080x1920
+    vf.append(f"crop=w='trunc(min(iw\\,ih*9/16)/2)*2':h='trunc(min(ih\\,iw*16/9)/2)*2':"
+              f"x='(iw-ow)*{fx}':y='(ih-oh)*{fy}'")
+    vf.append(f"scale={W}:{H}:flags=lanczos")
     if z0 != 1.0 or z1 != 1.0:
         zt = f"({z0}+({z1}-{z0})*min(t/{D:.4f}\\,1))"
         vf.append("format=gbrp10le")
@@ -235,7 +252,7 @@ def render_end(e, D, nframes, out):
 
 
 def main(edl_path, only=None):
-    global RAW, G4, FINISH, NEAREST
+    global RAW, G4, FINISH, NEAREST, LANDSCAPE, CLIP_GLOB, ROTATE
     base = os.path.dirname(os.path.abspath(edl_path))
     E = json.load(open(edl_path))
     if E.get("grade") == "none":
@@ -243,7 +260,10 @@ def main(edl_path, only=None):
     NEAREST = bool(E.get("nearest"))
     if E.get("finish") is False:
         FINISH = ""
-    RAW = os.path.join(base, "raw")
+    RAW = os.path.join(base, E.get("raw_dir", "raw"))
+    LANDSCAPE = {str(c) for c in E.get("landscape", [])}
+    CLIP_GLOB = E.get("clip_glob")
+    ROTATE = E.get("rotate", "transpose=2")
     beats = json.load(open(os.path.join(base, E["beats"])))
     b0 = E["b0"]
     t_music0 = beats[b0] - E.get("pre", 0.0)

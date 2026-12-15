@@ -6,7 +6,12 @@ from scipy.io import wavfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sfx as S   # music loader / filters / place()
 SR = S.SR
-LIB = "/tmp/claude-0/s/385846606383/scratchpad/dl_sfx/lib"
+LIB = os.environ.get("HYROX_SFX_LIB", "/tmp/claude-0/s/385846606383/scratchpad/dl_sfx/lib")
+# Cue rules (labels come from each shot's "_" comment in the EDL):
+#   first shot -> impact slam; "img" photos -> camera flash + shutter; "_" containing "letters" ->
+#   whip hit + letter clicks (letters_sfx wav); "_" containing "smoke" -> steam burst;
+#   other intro cuts: 0.5-beat -> click, longer -> whoosh; body: hit on each slow-mo snap,
+#   whip sound on "whip" shots; riser + bass hit + slam on the drop.
 _cache = {}
 def L(name, maxdur=None):
     if name not in _cache:
@@ -19,7 +24,11 @@ def L(name, maxdur=None):
     return _cache[name]
 
 def main(edl):
+    global LIB
     base = os.path.dirname(os.path.abspath(edl)); E = json.load(open(edl))
+    if E.get("sfx_lib"):
+        LIB = E["sfx_lib"] if os.path.isabs(E["sfx_lib"]) else os.path.join(base, E["sfx_lib"])
+    mdir = os.path.join(base, os.path.dirname(E["music"]))
     name = os.path.splitext(os.path.basename(edl))[0]
     T = json.load(open(os.path.join(base, "build", name, "timeline.json")))
     beats = json.load(open(os.path.join(base, E["beats"])))
@@ -53,9 +62,11 @@ def main(edl):
             elif "letters" in lab:
                 P(fx, L("Whoosh_23_Whip_Hit.wav"), t0 + 0.04, -11)
                 lsp = s.get("sp", [[0, 0.975]])[0][1]
-                lf = os.path.join(base, "mus3", f"thr_letters_sfx_{lsp:.3f}.wav")
+                lf = os.path.join(mdir, f"thr_letters_sfx_{lsp:.3f}.wav")
                 if not os.path.exists(lf):
-                    lf = os.path.join(base, "mus3", "thr_letters_sfx.wav")
+                    lf = os.path.join(mdir, "thr_letters_sfx.wav")
+                if E.get("letters_sfx"):
+                    lf = os.path.join(base, E["letters_sfx"])
                 sr, ref = wavfile.read(lf)
                 ref = ref[:int(round((s["t1"] - t0) * SR))]
                 s0 = int(round(t0 * SR)); e = min(n, s0 + len(ref)); fx[s0:e] += ref[:e - s0] * 10 ** (-3 / 20)

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Render the centred HYROX / KUALA LUMPUR CTA as a transparent 1080x1920 PNG.
-HYROX is sized so its ink width equals the KUALA LUMPUR line exactly (left/right edges aligned)."""
+"""Render the centred HYROX / <CITY> CTA as a transparent 1080x1920 PNG.
+usage: cta_png.py out.png ["KUALA LUMPUR"] ["HYROX"]
+The top word is sized so its ink width equals the city line exactly (left/right edges aligned)."""
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W, H = 1080, 1920
@@ -25,15 +26,17 @@ def draw_line(d, items, bbox, font, cx, top, fill):
         if ch != " ":
             d.text((ox + x, oy), ch, font=font, fill=fill)
 
-sub_size = 58
+SUB = (sys.argv[2] if len(sys.argv) > 2 else "KUALA LUMPUR").upper()
+TOP = (sys.argv[3] if len(sys.argv) > 3 else "HYROX").upper()
+sub_size = 58 if len(SUB) <= 14 else int(58 * 14 / len(SUB))
 fs = ImageFont.truetype(MED, sub_size)
-s_items, s_bb = layout("KUALA LUMPUR", fs, sub_size * 0.32)
+s_items, s_bb = layout(SUB, fs, sub_size * 0.32)
 target = s_bb[2] - s_bb[0]
 lo, hi = 60, 400
 for _ in range(40):
     mid = (lo + hi) / 2
     fh = ImageFont.truetype(BOLD, int(round(mid)))
-    h_items, h_bb = layout("HYROX", fh, mid * 0.22)
+    h_items, h_bb = layout(TOP, fh, mid * 0.22)
     if h_bb[2] - h_bb[0] > target: hi = mid
     else: lo = mid
 size = int(round(lo))
@@ -41,7 +44,7 @@ fh = ImageFont.truetype(BOLD, size)
 # fine-tune tracking so widths match to the pixel
 track = size * 0.22
 for _ in range(60):
-    h_items, h_bb = layout("HYROX", fh, track)
+    h_items, h_bb = layout(TOP, fh, track)
     diff = target - (h_bb[2] - h_bb[0])
     if abs(diff) < 0.5: break
     track += diff / 4

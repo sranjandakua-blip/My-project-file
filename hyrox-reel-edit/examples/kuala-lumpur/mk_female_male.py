@@ -54,7 +54,8 @@ for r, C in CFG.items():
     if r == "male":   # user: remove the drinking clip (688) at the finish
         i = [k for k, x in enumerate(body) if x["c"] == "688"][0]
         body[i - 1]["b"] += 1; body[i + 1]["b"] += 1; del body[i]
-    E = dict(v4, out=f"out/{r}_trial7.mp4", b0=C["b0"], drop_beat=C["drop"], grade="none", finish=False, nearest=True,
+    E = dict(v4, out=f"out/{r}_trial7.mp4", b0=C["b0"], drop_beat=C["drop"], grade="none", finish=False, nearest=True, raw_dir="raw", clip_glob="A_0021C{c}A*.MP4",
+         rotate="transpose=2", landscape=["651", "652", "653", "694"],
              mix=f"build/{r}_trial7/mix.wav", shots=intro + body)
     json.dump(E, open(f"{W}/{r}_trial7.json", "w"), indent=1)
     print(r, len(E["shots"]), nb, "intro beats")

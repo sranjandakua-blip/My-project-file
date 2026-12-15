@@ -1,30 +1,30 @@
 {
- "out": "out/female_trial7.mp4",
- "music": "mus3/female.wav",
- "beats": "mus3/female_beats.json",
- "b0": 40,
+ "out": "out/male_trial7.mp4",
+ "music": "mus3/male.wav",
+ "beats": "mus3/male_beats.json",
+ "b0": 69,
  "fade_out": 1.6,
  "shots": [
   {
    "_": "HYROX KUALA LUMPUR hyperlapse (threads start)",
    "ext": "/tmp/claude-0/s/385846606383/scratchpad/W/thr/v1.mp4",
    "in": 0.0,
-   "b": 2,
+   "b": 1.5,
    "sp": [
     [
      0,
-     0.82
+     0.95
     ],
     [
      1,
-     0.82
+     0.95
     ]
    ],
    "look": "bw"
   },
   {
-   "_": "board photo 0223",
-   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0223.jpg",
+   "_": "board photo 0224",
+   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0224.jpg",
    "b": 0.5,
    "flash": 0.5,
    "z": [
@@ -34,8 +34,8 @@
    "look": "bw"
   },
   {
-   "_": "board photo 0229",
-   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0229.jpg",
+   "_": "board photo 0228",
+   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0228.jpg",
    "b": 0.5,
    "flash": 0.5,
    "z": [
@@ -45,8 +45,8 @@
    "look": "bw"
   },
   {
-   "_": "board photo 0225",
-   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0225.jpg",
+   "_": "board photo 0226",
+   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0226.jpg",
    "b": 0.5,
    "flash": 0.5,
    "z": [
@@ -56,8 +56,8 @@
    "look": "bw"
   },
   {
-   "_": "board photo 0220",
-   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0220.jpg",
+   "_": "board photo 0218",
+   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0218.jpg",
    "b": 0.5,
    "flash": 0.5,
    "z": [
@@ -70,72 +70,70 @@
    "_": "countdown",
    "c": "606",
    "in": 2.85,
-   "b": 2.5,
+   "b": 2,
    "sp": [
     [
      0,
-     1.7
+     1.9
     ],
     [
      1,
-     1.7
+     1.9
     ]
    ],
    "look": "bw"
   },
   {
-   "_": "F tunnel run",
-   "c": "657",
-   "in": 2.6,
-   "b": 2,
+   "_": "M run HYROX KL",
+   "c": "631",
+   "in": 1.0,
+   "b": 1.5,
    "look": "bw"
   },
   {
-   "_": "F tunnel 2",
+   "_": "M run profile",
+   "c": "608",
+   "in": 7.8,
+   "b": 1,
+   "look": "bw"
+  },
+  {
+   "_": "M tunnel",
    "c": "640",
-   "in": 4.0,
-   "b": 1,
-   "look": "bw"
-  },
-  {
-   "_": "F close run",
-   "c": "638",
-   "in": 6.6,
-   "b": 1,
-   "look": "bw"
-  },
-  {
-   "_": "F smile run",
-   "c": "618",
-   "in": 7.6,
+   "in": 3.2,
    "b": 1,
    "look": "bw"
   },
   {
    "_": "burst",
-   "c": "612",
-   "in": 2.6,
+   "c": "614",
+   "in": 1.2,
    "b": 0.5,
    "look": "bw"
   },
   {
    "_": "burst",
    "c": "622",
-   "in": 4.6,
+   "in": 16.7,
    "b": 0.5,
    "look": "bw"
   },
   {
    "_": "burst",
    "c": "636",
-   "in": 16.1,
+   "in": 7.8,
    "b": 0.5,
+   "z": [
+    1.38,
+    1.42
+   ],
+   "y": 0.85,
    "look": "bw"
   },
   {
    "_": "burst",
-   "c": "675",
-   "in": 4.2,
+   "c": "673",
+   "in": 3.5,
    "b": 0.5,
    "look": "bw"
   },
@@ -143,15 +141,15 @@
    "_": "HYROX letters (threads)",
    "ext": "/tmp/claude-0/s/385846606383/scratchpad/W/thr/v1.mp4",
    "in": 5.73,
-   "b": 3.5,
+   "b": 3,
    "sp": [
     [
      0,
-     1.007
+     1.03
     ],
     [
      1,
-     1.007
+     1.03
     ]
    ],
    "look": "bw"
@@ -165,186 +163,65 @@
    "look": "bw"
   },
   {
-   "_": "F pass run",
-   "c": "655",
-   "in": 6.5,
-   "b": 2,
+   "_": "M run 2",
+   "c": "608",
+   "in": 8.6,
+   "b": 1.5,
    "look": "bw"
   },
   {
    "_": "burst",
-   "c": "610",
-   "in": 2.0,
+   "c": "617",
+   "in": 2.8,
+   "b": 0.5,
+   "look": "bw"
+  },
+  {
+   "_": "burst",
+   "c": "611",
+   "in": 13.0,
    "b": 0.5,
    "look": "bw"
   },
   {
    "_": "burst",
    "c": "630",
-   "in": 0.1,
+   "in": 18.2,
    "b": 0.5,
    "look": "bw"
   },
   {
    "_": "burst",
-   "c": "627",
-   "in": 16.3,
-   "b": 0.5,
-   "look": "bw"
-  },
-  {
-   "_": "burst",
-   "c": "645",
-   "in": 3.1,
-   "b": 0.5,
-   "look": "bw"
-  },
-  {
-   "_": "burst",
-   "c": "648",
-   "in": 0.2,
+   "c": "647",
+   "in": 7.6,
    "b": 0.5,
    "look": "bw"
   },
   {
    "_": "burst",
    "c": "662",
-   "in": 7.2,
+   "in": 4.6,
    "b": 0.5,
    "look": "bw"
   },
   {
    "_": "burst",
-   "c": "664",
-   "in": 22.2,
+   "c": "666",
+   "in": 4.8,
    "b": 0.5,
    "look": "bw"
   },
   {
    "_": "burst",
-   "c": "667",
-   "in": 0.2,
+   "c": "675",
+   "in": 11.2,
    "b": 0.5,
    "look": "bw"
   },
   {
-   "_": "SKI close face (drop)",
+   "_": "SKI pull (drop)",
    "c": "614",
-   "peak": 12.0,
-   "b": 6,
-   "drop_b": 2,
-   "slow": 0.25,
-   "flash": 0.6,
-   "grade": "body"
-  },
-  {
-   "_": "SKI pull",
-   "c": "610",
-   "peak": 2.4,
-   "b": 5,
-   "drop_b": 2,
-   "slow": 0.5,
-   "whip": true,
-   "grade": "body"
-  },
-  {
-   "_": "PUSH",
-   "c": "622",
-   "peak": 7.8,
-   "b": 6,
-   "drop_b": 2,
-   "slow": 0.25,
-   "grade": "body"
-  },
-  {
-   "_": "PULL rail",
-   "c": "630",
-   "peak": 1.0,
-   "b": 5,
-   "drop_b": 2,
-   "slow": 0.25,
-   "whip": true,
-   "grade": "body"
-  },
-  {
-   "_": "PULL standing",
-   "c": "627",
-   "peak": 1.2,
-   "b": 5,
-   "drop_b": 2,
-   "slow": 0.25,
-   "grade": "body"
-  },
-  {
-   "_": "BURPEE jump wide",
-   "c": "636",
-   "peak": 16.6,
-   "b": 6,
-   "drop_b": 1,
-   "slow": 0.25,
-   "grade": "body"
-  },
-  {
-   "_": "BURPEE face",
-   "c": "636",
-   "peak": 33.3,
-   "b": 4,
-   "drop_b": 1,
-   "slow": 0.25,
-   "grade": "body"
-  },
-  {
-   "_": "BURPEE low",
-   "c": "636",
-   "peak": 46.8,
-   "b": 4,
-   "drop_b": 1,
-   "slow": 0.25,
-   "whip": true,
-   "grade": "body"
-  },
-  {
-   "_": "ROW stroke",
-   "c": "645",
-   "peak": 3.6,
-   "b": 6,
-   "drop_b": 2,
-   "slow": 0.25,
-   "grade": "body"
-  },
-  {
-   "_": "ROW stroke 2",
-   "c": "644",
-   "peak": 2.0,
-   "b": 4,
-   "drop_b": 1,
-   "slow": 0.25,
-   "whip": true,
-   "grade": "body"
-  },
-  {
-   "_": "FARMERS",
-   "c": "662",
-   "peak": 8.0,
-   "b": 7,
-   "drop_b": 1,
-   "slow": 0.25,
-   "grade": "body"
-  },
-  {
-   "_": "FARMERS close",
-   "c": "662",
-   "peak": 9.4,
-   "b": 6,
-   "drop_b": 1,
-   "slow": 0.25,
-   "whip": true,
-   "grade": "body"
-  },
-  {
-   "_": "LUNGE wide (chorus)",
-   "c": "664",
-   "peak": 2.0,
+   "peak": 1.3,
    "b": 5,
    "drop_b": 2,
    "slow": 0.25,
@@ -352,9 +229,9 @@
    "grade": "body"
   },
   {
-   "_": "LUNGE face",
-   "c": "667",
-   "peak": 0.6,
+   "_": "SKI pull 2",
+   "c": "617",
+   "peak": 3.9,
    "b": 4,
    "drop_b": 1,
    "slow": 0.25,
@@ -362,18 +239,143 @@
    "grade": "body"
   },
   {
-   "_": "LUNGE close",
-   "c": "664",
-   "peak": 22.6,
+   "_": "SKI face",
+   "c": "611",
+   "peak": 13.0,
+   "b": 3,
+   "drop_b": 1,
+   "slow": 0.5,
+   "grade": "body"
+  },
+  {
+   "_": "PUSH",
+   "c": "622",
+   "peak": 20.6,
+   "b": 5,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true,
+   "grade": "body"
+  },
+  {
+   "_": "PULL",
+   "c": "630",
+   "peak": 19.0,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.25,
+   "grade": "body"
+  },
+  {
+   "_": "PULL 2",
+   "c": "630",
+   "peak": 14.0,
    "b": 4,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true,
+   "grade": "body"
+  },
+  {
+   "_": "BURPEE",
+   "c": "636",
+   "peak": 7.8,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.25,
+   "z": [
+    1.38,
+    1.42
+   ],
+   "y": 0.85,
+   "grade": "body"
+  },
+  {
+   "_": "BURPEE down",
+   "c": "636",
+   "peak": 12.6,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25,
+   "z": [
+    1.38,
+    1.42
+   ],
+   "y": 0.85,
+   "whip": true,
+   "grade": "body"
+  },
+  {
+   "_": "ROW exhausted",
+   "c": "647",
+   "peak": 8.4,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.25,
+   "grade": "body"
+  },
+  {
+   "_": "FARMERS walk (drop)",
+   "c": "662",
+   "peak": 4.6,
+   "b": 5,
+   "drop_b": 1,
+   "slow": 0.25,
+   "flash": 0.6,
+   "grade": "body"
+  },
+  {
+   "_": "FARMERS 2",
+   "c": "660",
+   "peak": 6.2,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true,
+   "grade": "body"
+  },
+  {
+   "_": "LUNGE",
+   "c": "666",
+   "peak": 5.4,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.25,
+   "grade": "body"
+  },
+  {
+   "_": "LUNGE close",
+   "c": "667",
+   "peak": 4.3,
+   "b": 3,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true,
+   "grade": "body"
+  },
+  {
+   "_": "LUNGE hand wristband close",
+   "c": "667",
+   "peak": 8.8,
+   "b": 2,
    "drop_b": 1,
    "slow": 0.25,
    "grade": "body"
   },
   {
+   "_": "LUNGE arm patch close",
+   "c": "667",
+   "peak": 10.3,
+   "b": 3,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true,
+   "grade": "body"
+  },
+  {
    "_": "WALL throw",
-   "c": "675",
-   "peak": 4.9,
+   "c": "673",
+   "peak": 7.5,
    "b": 5,
    "drop_b": 2,
    "slow": 0.25,
@@ -381,36 +383,27 @@
   },
   {
    "_": "WALL throw 2",
-   "c": "674",
-   "peak": 10.4,
-   "b": 3,
+   "c": "675",
+   "peak": 11.2,
+   "b": 5,
    "drop_b": 1,
    "slow": 0.25,
    "whip": true,
    "grade": "body"
   },
   {
-   "_": "FINISH jump",
-   "c": "696",
-   "peak": 4.4,
-   "b": 3,
-   "drop_b": 1,
-   "slow": 0.25,
-   "grade": "body"
-  },
-  {
    "_": "FINISH board",
    "c": "683",
    "peak": 1.6,
-   "b": 4,
+   "b": 5,
    "drop_b": 1,
    "slow": 0.25,
    "grade": "body"
   },
   {
-   "_": "FINISH breathe (CTA)",
-   "c": "688",
-   "peak": 12.0,
+   "_": "FINISH smile (CTA)",
+   "c": "693",
+   "peak": 10.0,
    "b": 4,
    "drop_b": 1,
    "slow": 0.25,
@@ -422,9 +415,18 @@
   "title": "",
   "sub": ""
  },
- "drop_beat": 64,
+ "drop_beat": 89,
  "grade": "none",
  "finish": false,
  "nearest": true,
- "mix": "build/female_trial7/mix.wav"
+ "mix": "build/male_trial7/mix.wav",
+ "raw_dir": "raw",
+ "clip_glob": "A_0021C{c}A*.MP4",
+ "rotate": "transpose=2",
+ "landscape": [
+  "651",
+  "652",
+  "653",
+  "694"
+ ]
 }
