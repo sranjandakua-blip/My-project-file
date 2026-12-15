@@ -189,6 +189,8 @@ Rules for the intro:
 | Body slow-mo snaps | Essential Hit 2 | −16 |
 | Whips | 25 Cool Whip A | −12 |
 
+- **Original camera sound:** when the user wants to hear a clip's own sound (crowd roar, MC, start horn), mark the shot `orig_audio` (§5). The music ducks −12 dB under it, and the shot gets only a soft whoosh in.
+
 If the job has a different SFX folder, pick equivalents and keep the same cue map and gains.
 
 ---
@@ -220,6 +222,7 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
   - Photo: `{"img":"photos_board/X.jpg","b":0.5,"flash":0.5,"z":[1.12,1.2]}`
   - Optional on any shot: `x`, `y` (0–1 framing), `z` [start, end] push-in, `flash`, `_` label.
   - Body shots also need `"station"`: 1–8, `"finish"` or `"cta"` (§3a).
+  - **Keep a clip's own sound:** `"orig_audio": true` (+ optional `"orig_db": -17` camera-sound loudness, `"duck_db": -12` music duck). sfx2 lays the camera audio under the shot, ducks the music, and brings the music back over the shot's last 1.5 beats. Play such shots at 1× so the sound stays in sync.
 - `reel.py` writes `build/<name>/timeline.json` with `t_music0`, `total`, `drop_t` and the t0/t1 of every shot. It is used by sfx2 and for the CTA time.
 
 ---
@@ -282,6 +285,9 @@ Key facts:
   - CTA shots: couple 694 (both jumping, landscape, x 0.48); Partner 688@12; Jason 693@10.
   - Jason: no 688 (drinking).
 - **CTA start times:** couple 48.74 s, Partner 55.24 s, Jason 54.89 s.
+- **Partner (female) v8:**
+  - The race-start crowd running out through the smoke (606 from 8.4 s, 6 beats, 1×, colour, own camera sound, music ducked) is the first clip after the intro. The drop lands on the SkiErg shot after it.
+  - To make room, b0 moved from 40 to 34, and the intro smoke cut moved to 606@7.0 (the cannons firing) so the same moment isn't shown twice.
 - **Body picks by station** (clip@peak in seconds; the 2nd and 3rd angles follow):
 
   | Station | Couple | Partner (female) | Jason (male) |

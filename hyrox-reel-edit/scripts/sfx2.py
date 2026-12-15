@@ -47,6 +47,37 @@ def main(edl):
         if i == 0: w = np.where(t < o0, 1.0, w)
         out += st * w[:, None]
     out *= np.where(t < drop, 10 ** (-3 / 20) + (1 - 10 ** (-3 / 20)) * np.clip((t - o0) / (drop - o0), 0, 1) ** 2, 1.0)[:, None]
+    # shots with "orig_audio": play the clip's own camera sound, music ducked underneath
+    #   "orig_db": loudness to bring the camera sound to (RMS dBFS, default -17)
+    #   "duck_db": how far the music drops under it (default -12); it comes back over the
+    #   shot's last 1.5 beats (into the drop when the shot ends on it)
+    orig = np.zeros_like(mus)
+    duck = np.ones(n)
+    for s in T["shots"]:
+        if not s.get("orig_audio") or "c" not in s:
+            continue
+        import reel as R
+        R.RAW = os.path.join(base, E.get("raw_dir", "raw")); R.CLIP_GLOB = E.get("clip_glob")
+        t0, t1 = s["t0"], s["t1"]; d = t1 - t0
+        spd = s.get("sp", [[0, 1], [1, 1]])[0][1]
+        a = np.frombuffer(subprocess.check_output([
+            "ffmpeg", "-v", "error", "-ss", f"{s['in']:.3f}", "-t", f"{d * spd:.3f}", "-i", R.clip_path(s["c"]),
+            "-vn", "-af", f"highpass=f=70,atempo={spd}" if abs(spd - 1) > 1e-3 else "highpass=f=70",
+            "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"]), np.float32).reshape(-1, 2).copy()
+        rms = np.sqrt(np.mean(a ** 2)) + 1e-9
+        a *= 10 ** (s.get("orig_db", -17) / 20) / rms
+        fi, fo = int(0.04 * SR), int(min(0.35, d / 4) * SR)
+        a[:fi] *= np.linspace(0, 1, fi)[:, None]; a[-fo:] *= np.linspace(1, 0, fo)[:, None]
+        s0 = int(round(t0 * SR)); e = min(n, s0 + len(a)); orig[s0:e] += a[:e - s0]
+        g = 10 ** (s.get("duck_db", -12) / 20)
+        r0, r1 = t1 - 1.5 * bl, t1
+        env = np.where((t >= t0) & (t < t1), g, 1.0)
+        env = np.where((t >= r0) & (t < r1), g + (1 - g) * ((t - r0) / (r1 - r0)) ** 2, env)
+        dn = (t >= t0 - 0.12) & (t < t0)
+        env = np.where(dn, 1 - (1 - g) * (t - (t0 - 0.12)) / 0.12, env)
+        duck = np.minimum(duck, env)
+    out *= duck[:, None]
+    out += orig
     fx = np.zeros_like(mus); P = S.place; rng = np.random.default_rng(3)
     whooshes = ["Whoosh_13_Quick_Deep.wav", "Whoosh_15_Quick_A.wav"]; wi = 0
     first_photo = True
@@ -55,7 +86,9 @@ def main(edl):
         if i == 0:
             P(fx, L("Cinematic_SFX_Copy_of_Hit_Impact_Slam_01.wav"), 0.02, -7); continue
         if t0 < drop - 1e-3:
-            if "img" in s:
+            if s.get("orig_audio"):
+                P(fx, L(whooshes[0], 1.6), t0, -14)
+            elif "img" in s:
                 if first_photo:
                     P(fx, L("Camera_Effects_Camera_Flash.mp3"), t0, -9); first_photo = False
                 P(fx, L("Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3"), t0, -8, pan=rng.uniform(-.3, .3))
