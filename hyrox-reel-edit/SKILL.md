@@ -234,7 +234,7 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
 - Each reel feels different: its own athlete in the intro, a different photo set, different station clips.
 - Use the user's own SFX library and keep the letter clicks from the reference. Light music damping only.
 - CTA: just "HYROX", then the city below, centre aligned, with equal widths.
-- Remove shaky, awkward or off-brand moments when flagged (KL: shaky countdown start, athlete drinking from a cup).
+- Remove shaky, awkward or off-brand moments when flagged (KL: shaky countdown start, athlete drinking from a cup). Never end on drinking or eating: end on a celebration (a jump or a smile), and cut it while the athlete is still in frame, not on a landing that leaves the frame.
 - Name the finals exactly as asked. Send the trial files with the date in the name: `HYROX_<City>_<Reel>_reel_TRIAL<n>_<dd-mm-yyyy>.mp4`.
 - Wait when told "wait for my command".
 - Rights: inserts taken from someone else's post (e.g. the KL Threads clips by @jamil_ahwali) need the creator's permission before posting publicly. Remind the user.
@@ -282,9 +282,9 @@ Key facts:
 - **Special clips:**
   - Countdown 606 from 2.85 s (smoke at 9.0 s).
   - Finish board 683.
-  - CTA shots: couple 694 (both jumping, landscape, x 0.48); Partner 688@12; Jason 693@10.
-  - Jason: no 688 (drinking).
-- **CTA start times:** couple 48.74 s, Partner 55.24 s, Jason 54.89 s.
+  - CTA shots: couple 694 (both jumping, landscape, x 0.48); Partner 696@4.4 (finish jump, 5 beats, ends while she's in the air); Jason 693@10.
+  - **Never use 688 in any reel**: the athlete drinking from a cup (removed from both Jason and Partner).
+- **CTA start times:** couple 48.74 s, Partner 57.14 s (v9, 62.0 s long), Jason 54.89 s.
 - **Partner (female) v8:**
   - The race-start crowd running out through the smoke (606 from 8.4 s, 6 beats, 1×, colour, own camera sound, music ducked) is the first clip after the intro. The drop lands on the SkiErg shot after it.
   - To make room, b0 moved from 40 to 34, and the intro smoke cut moved to 606@7.0 (the cannons firing) so the same moment isn't shown twice.
@@ -300,5 +300,5 @@ Key facts:
   | 6 Farmers Carry | 659@2.2, 661@2.2 | 662@8.0, 662@9.4 | 662@4.6, 660@6.2 |
   | 7 Sandbag Lunges | 666@27.6, 664@13.6, 667@10.3 | 664@2.0, 667@0.6, 664@22.6 | 666@5.4, 667@4.3, @8.8, @10.3 |
   | 8 Wall Balls | 675@1.8, 673@3.8 | 675@4.9, 674@10.4 | 673@7.5, 675@11.2 |
-  | Finish | 692@1.8, 683@1.6 | 696@4.4, 683@1.6 | 683@1.6 |
-  | CTA | 694@3.0 | 688@12.0 | 693@10.0 |
+  | Finish | 692@1.8, 683@1.6 | 683@1.6 | 683@1.6 |
+  | CTA | 694@3.0 | 696@4.4 (jump) | 693@10.0 |
