@@ -149,6 +149,25 @@ The order is in `templates/plan_template.json`:
 
 Rules for the intro:
 - Each reel's intro uses **its own athlete's clips** and a **different photo set and order**.
+- **Each reel's intro must also look and sound different.** The user rejected intros that "look similar". Give each reel its own:
+  - opening shot;
+  - transition effect;
+  - speed curves;
+  - SFX palette;
+  - music damping.
+
+  Keep only the identity elements (B&W, banner, board photos, letters, countdown, smoke). The two approved intro styles are below; a third reel needs a third style. Mix effects from §5.
+
+  | | **Style A "flash"** (couple, Jason) | **Style B "glitch-punch"** (Partner) |
+  |---|---|---|
+  | Opening shot | Banner hyperlapse + impact slam | The athlete's face, 2.2× → 0.3× speed ramp, 2-frame invert glitch, metal-reverb hit |
+  | Order | banner → 4 photos → countdown → runs → bursts → letters → smoke → runs → bursts | face → letters → banner (accelerating zoom) → 3 photos → countdown → smile run → bursts → smoke → run → bursts → 0.25-beat stutter |
+  | Transitions | White flash cuts, straight cuts | Zoom punches (`z` 1.2–1.35 → 1.0, `z_ease: out`), directional motion-blur in/out, invert frames, beat pulses |
+  | Speed | Constant real-time cuts, countdown 1.6–1.9× | Fast → slow ramps inside shots, decelerating countdown (2.3 → 0.8×), cuts accelerating 1 → 0.5 → 0.25 beat |
+  | Photos | 0.5 beat, white flash + slow push-in | 0.5 beat, zoom-punch out + vertical blur, no flash |
+  | Smoke | Flash + steam burst | Impact shake + glow + metal slam |
+  | Music damping | Low-pass 3.8 kHz −3 dB, opening over the last 2 beats | `music_fx: radio_pump`: band-passed "radio" music pumping on every beat, opens over the last 2 beats, then a **tape stop** into the orig-audio crowd shot; the music swells back into the drop |
+  | SFX | Impact slam, camera flash/shutter, whooshes 13/15, click bursts, 23 Whip Hit, steam burst, Riser Short | Hit Metal Reverb 02, Fast Glitch 1/3, Digital TV Glitch 2, Camera Focus + Shutter 3, 26 Cool Whip B, Fast Whoosh, 12 Zoom by, Reverse Suction (into each slow-mo), Static Fuzz Swell, Fast Forward, Hit Slam Metal, Riser Static Distortion (drop) |
 - Label shots with `"_"`: the SFX mixer keys on `letters` and `smoke` in the label.
 - Not wanted: hyperlapses of other events (e.g. the "HYROX WORLD" arch), and shaky countdown sections.
 
@@ -222,6 +241,16 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
   - Photo: `{"img":"photos_board/X.jpg","b":0.5,"flash":0.5,"z":[1.12,1.2]}`
   - Optional on any shot: `x`, `y` (0–1 framing), `z` [start, end] push-in, `flash`, `_` label.
   - Body shots also need `"station"`: 1–8, `"finish"` or `"cta"` (§3a).
+  - **Intro effects** (any shot type):
+    - `"z_ease": "out"|"in"`: punch or accelerating zoom.
+    - `"mb_in"` / `"mb_out"`: `{"dir": "h"|"v", "t": 0.12}`, directional motion blur at the cut.
+    - `"invert": 0.04–0.08`: negative-frame glitch.
+    - `"glow": 0.2–0.4`
+    - `"shake": 20–25`: px, decaying.
+    - `"pulse": n`: brightness strobes.
+    - Speed ramps: `"sp": [[0,2.2],[0.45,2.2],[0.58,0.3],[1,0.3]]` (eased).
+  - **Per-shot SFX:** `"sfx": [[file, offset s | "end" | "end-0.05", gain dB, max dur, pan], …]`. This replaces the automatic cue; file `"letters"` = the reference letter clicks, and `[]` = silence.
+  - **Per-reel:** `"music_fx": "radio_pump"` (default: low-pass damping), and `"drop_sfx": [[file, offset, gain, max dur], …]`.
   - **Keep a clip's own sound:** `"orig_audio": true` (+ optional `"orig_db": -17` camera-sound loudness, `"duck_db": -12` music duck). sfx2 lays the camera audio under the shot, ducks the music, and brings the music back over the shot's last 1.5 beats. Play such shots at 1× so the sound stays in sync.
 - `reel.py` writes `build/<name>/timeline.json` with `t_music0`, `total`, `drop_t` and the t0/t1 of every shot. It is used by sfx2 and for the CTA time.
 
@@ -285,6 +314,7 @@ Key facts:
   - CTA shots: couple 694 (both jumping, landscape, x 0.48); Partner 696@4.4 (finish jump, 5 beats, ends while she's in the air); Jason 693@10.
   - **Never use 688 in any reel**: the athlete drinking from a cup (removed from both Jason and Partner).
 - **CTA start times:** couple 48.74 s, Partner 57.14 s (v9, 62.0 s long), Jason 54.89 s.
+- **Partner (female) v10 (current final):** Style B intro (§3b table). The exact EDL is `edl/partner_female_final.json`.
 - **Partner (female) v8:**
   - The race-start crowd running out through the smoke (606 from 8.4 s, 6 beats, 1×, colour, own camera sound, music ducked) is the first clip after the intro. The drop lands on the SkiErg shot after it.
   - To make room, b0 moved from 40 to 34, and the intro smoke cut moved to 606@7.0 (the cannons firing) so the same moment isn't shown twice.

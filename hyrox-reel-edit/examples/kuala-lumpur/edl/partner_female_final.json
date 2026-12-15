@@ -1,142 +1,60 @@
 {
- "out": "out/female_trial7.mp4",
+ "out": "out/female_v10.mp4",
  "music": "mus3/female.wav",
  "beats": "mus3/female_beats.json",
- "b0": 40,
+ "b0": 34,
  "fade_out": 1.6,
  "shots": [
   {
-   "_": "HYROX KUALA LUMPUR hyperlapse (threads start)",
-   "ext": "/tmp/claude-0/s/385846606383/scratchpad/W/thr/v1.mp4",
-   "in": 0.0,
+   "_": "cold open: her at the SkiErg, fast -> slow, glitch hit",
+   "c": "614",
+   "in": 10.0,
    "b": 2,
    "sp": [
     [
      0,
-     0.82
+     2.2
+    ],
+    [
+     0.45,
+     2.2
+    ],
+    [
+     0.58,
+     0.3
     ],
     [
      1,
-     0.82
+     0.3
     ]
    ],
-   "look": "bw"
-  },
-  {
-   "_": "board photo 0223",
-   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0223.jpg",
-   "b": 0.5,
-   "flash": 0.5,
    "z": [
     1.0,
-    1.08
+    1.18
    ],
-   "look": "bw"
-  },
-  {
-   "_": "board photo 0229",
-   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0229.jpg",
-   "b": 0.5,
-   "flash": 0.5,
-   "z": [
-    1.12,
-    1.2
-   ],
-   "look": "bw"
-  },
-  {
-   "_": "board photo 0225",
-   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0225.jpg",
-   "b": 0.5,
-   "flash": 0.5,
-   "z": [
-    1.08,
-    1.16
-   ],
-   "look": "bw"
-  },
-  {
-   "_": "board photo 0220",
-   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0220.jpg",
-   "b": 0.5,
-   "flash": 0.5,
-   "z": [
-    1.0,
-    1.06
-   ],
-   "look": "bw"
-  },
-  {
-   "_": "countdown",
-   "c": "606",
-   "in": 2.85,
-   "b": 2.5,
-   "sp": [
+   "z_ease": "in",
+   "invert": 0.08,
+   "mb_out": {
+    "dir": "h"
+   },
+   "sfx": [
     [
-     0,
-     1.7
+     "Cinematic_SFX_Copy_of_Hit_Metal_Reverb_02.wav",
+     0.02,
+     -7
     ],
     [
-     1,
-     1.7
+     "Glitch_Fast_Glitch_3.mp3",
+     0.03,
+     -12,
+     0.4
+    ],
+    [
+     "Cinematic_SFX_Copy_of_Reverse_Suction_01.wav",
+     0.46,
+     -12
     ]
    ],
-   "look": "bw"
-  },
-  {
-   "_": "F tunnel run",
-   "c": "657",
-   "in": 2.6,
-   "b": 2,
-   "look": "bw"
-  },
-  {
-   "_": "F tunnel 2",
-   "c": "640",
-   "in": 4.0,
-   "b": 1,
-   "look": "bw"
-  },
-  {
-   "_": "F close run",
-   "c": "638",
-   "in": 6.6,
-   "b": 1,
-   "look": "bw"
-  },
-  {
-   "_": "F smile run",
-   "c": "618",
-   "in": 7.6,
-   "b": 1,
-   "look": "bw"
-  },
-  {
-   "_": "burst",
-   "c": "612",
-   "in": 2.6,
-   "b": 0.5,
-   "look": "bw"
-  },
-  {
-   "_": "burst",
-   "c": "622",
-   "in": 4.6,
-   "b": 0.5,
-   "look": "bw"
-  },
-  {
-   "_": "burst",
-   "c": "636",
-   "in": 16.1,
-   "b": 0.5,
-   "look": "bw"
-  },
-  {
-   "_": "burst",
-   "c": "675",
-   "in": 4.2,
-   "b": 0.5,
    "look": "bw"
   },
   {
@@ -154,78 +72,540 @@
      1.007
     ]
    ],
+   "glow": 0.3,
+   "mb_in": {
+    "dir": "h"
+   },
+   "sfx": [
+    [
+     "Whoosh_26_Cool_Whip_B.wav",
+     0.02,
+     -11
+    ],
+    [
+     "Cinematic_SFX_Copy_of_SFX_Static_Fuzz_Swell_Short_01.wav",
+     0.05,
+     -15
+    ],
+    [
+     "letters",
+     0,
+     -3
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "race start smoke",
+   "_": "HYROX KUALA LUMPUR banner, accelerating zoom",
+   "ext": "/tmp/claude-0/s/385846606383/scratchpad/W/thr/v1.mp4",
+   "in": 0.0,
+   "b": 1.5,
+   "sp": [
+    [
+     0,
+     0.95
+    ],
+    [
+     1,
+     0.95
+    ]
+   ],
+   "z": [
+    1.0,
+    1.4
+   ],
+   "z_ease": "in",
+   "mb_out": {
+    "dir": "v"
+   },
+   "sfx": [
+    [
+     "Whoosh_12_Zoom_by.wav",
+     "end-0.05",
+     -12,
+     2.0
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "board photo 0229 zoom punch",
+   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0229.jpg",
+   "b": 0.5,
+   "z": [
+    1.35,
+    1.05
+   ],
+   "z_ease": "out",
+   "mb_in": {
+    "dir": "v",
+    "t": 0.08
+   },
+   "sfx": [
+    [
+     "Camera_Effects_Camera_Focus.mp3",
+     0,
+     -12
+    ],
+    [
+     "Camera_Effects_Camera_Shutter_3.mp3",
+     0,
+     -9
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "board photo 0223 zoom punch",
+   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0223.jpg",
+   "b": 0.5,
+   "z": [
+    1.35,
+    1.05
+   ],
+   "z_ease": "out",
+   "invert": 0.04,
+   "sfx": [
+    [
+     "Camera_Effects_Camera_Shutter_3.mp3",
+     0,
+     -9,
+     null,
+     -0.3
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "board photo 0225 zoom punch",
+   "img": "/tmp/claude-0/s/385846606383/scratchpad/W/photos_board/2G2A0225.jpg",
+   "b": 0.5,
+   "z": [
+    1.35,
+    1.05
+   ],
+   "z_ease": "out",
+   "mb_out": {
+    "dir": "h"
+   },
+   "sfx": [
+    [
+     "Camera_Effects_Camera_Shutter_3.mp3",
+     0,
+     -9,
+     null,
+     0.3
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "countdown, decelerating into the start",
    "c": "606",
-   "in": 9.0,
-   "b": 1,
-   "flash": 0.5,
+   "in": 2.85,
+   "b": 2.5,
+   "sp": [
+    [
+     0,
+     2.3
+    ],
+    [
+     0.5,
+     2.0
+    ],
+    [
+     1,
+     0.8
+    ]
+   ],
+   "z": [
+    1.0,
+    1.1
+   ],
+   "mb_in": {
+    "dir": "h"
+   },
+   "sfx": [
+    [
+     "Glitch_15_Fast_Forward.wav",
+     0.35,
+     -15
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "F pass run",
-   "c": "655",
-   "in": 6.5,
+   "_": "her smiling under the KL banner, fast -> slow",
+   "c": "618",
+   "in": 7.2,
    "b": 2,
+   "sp": [
+    [
+     0,
+     1.6
+    ],
+    [
+     0.45,
+     1.6
+    ],
+    [
+     0.58,
+     0.3
+    ],
+    [
+     1,
+     0.3
+    ]
+   ],
+   "glow": 0.25,
+   "sfx": [
+    [
+     "Whoosh_Copy_of_Fast_Whoosh.wav",
+     0,
+     -14
+    ],
+    [
+     "Cinematic_SFX_Copy_of_Reverse_Suction_01.wav",
+     0.46,
+     -11
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "burst",
-   "c": "610",
+   "_": "tunnel punch",
+   "c": "657",
+   "in": 2.3,
+   "b": 1,
+   "z": [
+    1.28,
+    1.0
+   ],
+   "z_ease": "out",
+   "sfx": [
+    [
+     "Whoosh_Copy_of_Fast_Whoosh.wav",
+     0,
+     -12
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "close run, whip out",
+   "c": "638",
+   "in": 6.2,
+   "b": 1,
+   "mb_out": {
+    "dir": "h"
+   },
+   "sfx": [
+    [
+     "Whoosh_26_Cool_Whip_B.wav",
+     "end-0.03",
+     -12
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "burst ski",
+   "c": "612",
+   "in": 2.6,
+   "b": 0.5,
+   "z": [
+    1.2,
+    1.0
+   ],
+   "z_ease": "out",
+   "sfx": [
+    [
+     "Glitch_Digital_TV_Glitch_2.mp3",
+     0,
+     -15,
+     0.4
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "burst push",
+   "c": "622",
+   "in": 6.9,
+   "b": 0.5,
+   "z": [
+    1.2,
+    1.0
+   ],
+   "z_ease": "out",
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_1.mp3",
+     0,
+     -15,
+     0.45
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "burst burpee",
+   "c": "636",
+   "in": 16.1,
+   "b": 0.5,
+   "z": [
+    1.2,
+    1.0
+   ],
+   "z_ease": "out",
+   "sfx": [
+    [
+     "Glitch_Digital_TV_Glitch_2.mp3",
+     0,
+     -15,
+     0.4
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "burst wall ball",
+   "c": "675",
    "in": 2.0,
    "b": 0.5,
+   "z": [
+    1.2,
+    1.0
+   ],
+   "z_ease": "out",
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_1.mp3",
+     0,
+     -15,
+     0.45
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "burst",
-   "c": "630",
-   "in": 0.1,
-   "b": 0.5,
+   "_": "smoke cannons, impact shake",
+   "c": "606",
+   "in": 7.0,
+   "b": 1,
+   "shake": 24,
+   "glow": 0.4,
+   "sfx": [
+    [
+     "Cinematic_SFX_Copy_of_Hit_Slam_Metal_01.wav",
+     0,
+     -7
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "burst",
-   "c": "627",
-   "in": 16.3,
-   "b": 0.5,
+   "_": "her run, normal -> slow",
+   "c": "655",
+   "in": 5.6,
+   "b": 2,
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     0.58,
+     0.3
+    ],
+    [
+     1,
+     0.3
+    ]
+   ],
+   "sfx": [
+    [
+     "Cinematic_SFX_Copy_of_Reverse_Suction_01.wav",
+     0.46,
+     -12
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "burst",
+   "_": "farmers punch",
+   "c": "662",
+   "in": 7.4,
+   "b": 1,
+   "z": [
+    1.25,
+    1.0
+   ],
+   "z_ease": "out",
+   "sfx": [
+    [
+     "Whoosh_Copy_of_Fast_Whoosh.wav",
+     0,
+     -13
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "burst row",
    "c": "645",
    "in": 3.1,
    "b": 0.5,
+   "pulse": 1,
+   "sfx": [
+    [
+     "Glitch_Digital_TV_Glitch_2.mp3",
+     0,
+     -15,
+     0.4
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "burst",
-   "c": "648",
-   "in": 0.2,
+   "_": "burst pull",
+   "c": "630",
+   "in": 0.1,
    "b": 0.5,
+   "pulse": 1,
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_1.mp3",
+     0,
+     -15,
+     0.45
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "burst",
-   "c": "662",
-   "in": 7.2,
+   "_": "burst lunge",
+   "c": "667",
+   "in": 17.6,
    "b": 0.5,
+   "pulse": 1,
+   "sfx": [
+    [
+     "Glitch_Digital_TV_Glitch_2.mp3",
+     0,
+     -15,
+     0.4
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "burst",
+   "_": "stutter",
    "c": "664",
    "in": 22.2,
-   "b": 0.5,
+   "b": 0.25,
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_3.mp3",
+     0,
+     -17,
+     0.15
+    ]
+   ],
    "look": "bw"
   },
   {
-   "_": "burst",
-   "c": "667",
-   "in": 0.2,
-   "b": 0.5,
+   "_": "stutter",
+   "c": "627",
+   "in": 16.3,
+   "b": 0.25,
+   "invert": 0.04,
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_3.mp3",
+     0,
+     -17,
+     0.15
+    ]
+   ],
    "look": "bw"
+  },
+  {
+   "_": "stutter",
+   "c": "610",
+   "in": 2.0,
+   "b": 0.25,
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_3.mp3",
+     0,
+     -17,
+     0.15
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "stutter",
+   "c": "648",
+   "in": 0.2,
+   "b": 0.25,
+   "invert": 0.04,
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_3.mp3",
+     0,
+     -17,
+     0.15
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "stutter",
+   "c": "612",
+   "in": 3.6,
+   "b": 0.25,
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_3.mp3",
+     0,
+     -17,
+     0.15
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "stutter",
+   "c": "675",
+   "in": 6.5,
+   "b": 0.25,
+   "invert": 0.04,
+   "sfx": [
+    [
+     "Glitch_Fast_Glitch_3.mp3",
+     0,
+     -17,
+     0.15
+    ]
+   ],
+   "look": "bw"
+  },
+  {
+   "_": "race start crowd through smoke (orig audio)",
+   "c": "606",
+   "in": 8.4,
+   "b": 6,
+   "grade": "body",
+   "orig_audio": true,
+   "orig_db": -17,
+   "duck_db": -40,
+   "sfx": []
   },
   {
    "_": "SKI close face (drop)",
@@ -390,35 +770,28 @@
    "grade": "body"
   },
   {
-   "_": "FINISH jump",
-   "c": "696",
-   "peak": 4.4,
-   "b": 3,
-   "drop_b": 1,
-   "slow": 0.25,
-   "grade": "body"
-  },
-  {
    "_": "FINISH board",
    "c": "683",
    "peak": 1.6,
-   "b": 4,
+   "b": 5,
    "drop_b": 1,
    "slow": 0.25,
-   "grade": "body"
+   "grade": "body",
+   "station": "finish"
   },
   {
-   "_": "FINISH breathe (CTA)",
-   "c": "688",
-   "peak": 12.0,
-   "b": 4,
+   "_": "FINISH jump (CTA)",
+   "c": "696",
+   "peak": 4.4,
+   "b": 5,
    "drop_b": 1,
    "slow": 0.25,
-   "grade": "body"
+   "grade": "body",
+   "station": "cta"
   }
  ],
  "end": {
-  "b": 4,
+  "b": 5,
   "title": "",
   "sub": ""
  },
@@ -426,7 +799,7 @@
  "grade": "none",
  "finish": false,
  "nearest": true,
- "mix": "build/female_trial7/mix.wav",
+ "mix": "build/female_v10/mix.wav",
  "raw_dir": "raw",
  "clip_glob": "A_0021C{c}A*.MP4",
  "rotate": "transpose=2",
@@ -435,5 +808,24 @@
   "652",
   "653",
   "694"
+ ],
+ "music_fx": "radio_pump",
+ "drop_sfx": [
+  [
+   "Risers_Riser_Static_Distortion_01.wav",
+   0,
+   -10
+  ],
+  [
+   "Cinematic_SFX_Copy_of_Bass_Hit.wav",
+   0,
+   -4,
+   3.0
+  ],
+  [
+   "Cinematic_SFX_Copy_of_Hit_Slam_Metal_01.wav",
+   0,
+   -8
+  ]
  ]
 }
