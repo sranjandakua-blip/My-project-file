@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Sound design using the user's SFX library (dl_sfx/lib). Letter clicks from the Threads reference.
+usage: sfx2.py edl.json"""
+import json, os, sys, subprocess, numpy as np
+from scipy.io import wavfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sfx as S   # music loader / filters / place()
+SR = S.SR
+LIB = "/tmp/claude-0/s/385846606383/scratchpad/dl_sfx/lib"
+_cache = {}
+def L(name, maxdur=None):
+    if name not in _cache:
+        a = np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", os.path.join(LIB, name), "-ac", "1",
+                          "-ar", str(SR), "-f", "f32le", "-"]), np.float32).copy()
+        if maxdur and len(a) > maxdur * SR:
+            a = a[:int(maxdur * SR)]; f = int(0.3 * SR); a[-f:] *= np.linspace(1, 0, f)
+        a /= np.abs(a).max() + 1e-9
+        _cache[name] = (a, int(np.abs(a).argmax()))   # align the loudest point to the cue
+    return _cache[name]
+
+def main(edl):
+    base = os.path.dirname(os.path.abspath(edl)); E = json.load(open(edl))
+    name = os.path.splitext(os.path.basename(edl))[0]
+    T = json.load(open(os.path.join(base, "build", name, "timeline.json")))
+    beats = json.load(open(os.path.join(base, E["beats"])))
+    total, t_m0, drop = T["total"], T["t_music0"], T["drop_t"]
+    bl = beats[E["drop_beat"]] - beats[E["drop_beat"] - 1]
+    n = int(round(total * SR)); t = np.arange(n) / SR
+    mus = S.load(os.path.join(base, E["music"]), t_m0, total)
+    # music lightly damped before the drop, opening over the last 2 beats
+    stages = [S.lp(mus, 3800, 2), S.lp(mus, 6500, 2), S.lp(mus, 11000, 2), mus]
+    o0 = drop - 2 * bl
+    k = np.clip((t - o0) / (drop - o0), 0, 1) * 3
+    out = np.zeros_like(mus)
+    for i, st in enumerate(stages):
+        w = np.clip(1 - np.abs(k - i), 0, 1)
+        if i == 3: w = np.where(t >= drop, 1.0, w)
+        if i == 0: w = np.where(t < o0, 1.0, w)
+        out += st * w[:, None]
+    out *= np.where(t < drop, 10 ** (-3 / 20) + (1 - 10 ** (-3 / 20)) * np.clip((t - o0) / (drop - o0), 0, 1) ** 2, 1.0)[:, None]
+    fx = np.zeros_like(mus); P = S.place; rng = np.random.default_rng(3)
+    whooshes = ["Whoosh_13_Quick_Deep.wav", "Whoosh_15_Quick_A.wav"]; wi = 0
+    first_photo = True
+    for i, s in enumerate(T["shots"]):
+        t0 = s["t0"]; lab = s.get("_", "")
+        if i == 0:
+            P(fx, L("Cinematic_SFX_Copy_of_Hit_Impact_Slam_01.wav"), 0.02, -7); continue
+        if t0 < drop - 1e-3:
+            if "img" in s:
+                if first_photo:
+                    P(fx, L("Camera_Effects_Camera_Flash.mp3"), t0, -9); first_photo = False
+                P(fx, L("Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3"), t0, -8, pan=rng.uniform(-.3, .3))
+            elif "letters" in lab:
+                P(fx, L("Whoosh_23_Whip_Hit.wav"), t0 + 0.04, -11)
+                lsp = s.get("sp", [[0, 0.975]])[0][1]
+                lf = os.path.join(base, "mus3", f"thr_letters_sfx_{lsp:.3f}.wav")
+                if not os.path.exists(lf):
+                    lf = os.path.join(base, "mus3", "thr_letters_sfx.wav")
+                sr, ref = wavfile.read(lf)
+                ref = ref[:int(round((s["t1"] - t0) * SR))]
+                s0 = int(round(t0 * SR)); e = min(n, s0 + len(ref)); fx[s0:e] += ref[:e - s0] * 10 ** (-3 / 20)
+            elif "smoke" in lab:
+                P(fx, L("Cinematic_SFX_Copy_of_H2W_Burst_Impact_Steam_Release_01.wav"), t0, -5)
+            elif s["b"] <= 0.5:
+                P(fx, L("Transition_SFX_click-for_transitions.MP3"), t0, -13, pan=rng.uniform(-.4, .4))
+            else:
+                P(fx, L(whooshes[wi % 2], 1.6), t0, -11, pan=rng.uniform(-.4, .4)); wi += 1
+        else:
+            if "_drop" in s:
+                P(fx, L("Hits_Essential_Hit_2.wav"), t0 + s["_drop"], -16)
+            if s.get("whip"):
+                P(fx, L("Whoosh_25_Cool_Whip_A.wav"), s["t1"] - 0.06, -12, pan=0.35)
+    P(fx, L("Risers_Riser_Short_01.wav"), drop, -7)
+    P(fx, L("Cinematic_SFX_Copy_of_Bass_Hit.wav", 3.0), drop, -4)
+    P(fx, L("Cinematic_SFX_Copy_of_Hit_Impact_Slam_01.wav"), drop, -8)
+    mix = out + fx
+    mix /= max(1.0, np.abs(mix).max() / 0.95)
+    dst = os.path.join(base, E["mix"]); wavfile.write(dst, SR, mix.astype(np.float32))
+    print("wrote", dst)
+
+if __name__ == "__main__":
+    main(sys.argv[1])

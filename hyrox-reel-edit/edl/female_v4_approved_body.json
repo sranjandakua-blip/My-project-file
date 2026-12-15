@@ -1,0 +1,202 @@
+{
+ "out": "out/female_v4.mp4",
+ "music": "mus3/female.wav",
+ "beats": "mus3/female_beats.json",
+ "b0": 56,
+ "fade_out": 1.6,
+ "shots": [
+  {
+   "_": "intro tunnel run",
+   "c": "657",
+   "peak": 3.5,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25,
+   "look": "bw"
+  },
+  {
+   "_": "start run close",
+   "c": "638",
+   "peak": 6.9,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true,
+   "look": "bw"
+  },
+  {
+   "_": "SKI close face (drop)",
+   "c": "614",
+   "peak": 12.0,
+   "b": 6,
+   "drop_b": 2,
+   "slow": 0.25,
+   "flash": 0.6
+  },
+  {
+   "_": "SKI pull",
+   "c": "610",
+   "peak": 2.4,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.5,
+   "whip": true
+  },
+  {
+   "_": "PUSH",
+   "c": "622",
+   "peak": 7.8,
+   "b": 6,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "PULL rail",
+   "c": "630",
+   "peak": 1.0,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.25,
+   "whip": true
+  },
+  {
+   "_": "PULL standing",
+   "c": "627",
+   "peak": 1.2,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "BURPEE jump wide",
+   "c": "636",
+   "peak": 16.6,
+   "b": 6,
+   "drop_b": 1,
+   "slow": 0.25
+  },
+  {
+   "_": "BURPEE face",
+   "c": "636",
+   "peak": 33.3,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25
+  },
+  {
+   "_": "BURPEE low",
+   "c": "636",
+   "peak": 46.8,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true
+  },
+  {
+   "_": "ROW stroke",
+   "c": "645",
+   "peak": 3.6,
+   "b": 6,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "ROW stroke 2",
+   "c": "644",
+   "peak": 2.0,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true
+  },
+  {
+   "_": "FARMERS",
+   "c": "662",
+   "peak": 8.0,
+   "b": 7,
+   "drop_b": 1,
+   "slow": 0.25
+  },
+  {
+   "_": "FARMERS close",
+   "c": "662",
+   "peak": 9.4,
+   "b": 6,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true
+  },
+  {
+   "_": "LUNGE wide (chorus)",
+   "c": "664",
+   "peak": 2.0,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.25,
+   "flash": 0.5
+  },
+  {
+   "_": "LUNGE face",
+   "c": "667",
+   "peak": 0.6,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true
+  },
+  {
+   "_": "LUNGE close",
+   "c": "664",
+   "peak": 22.6,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25
+  },
+  {
+   "_": "WALL throw",
+   "c": "675",
+   "peak": 4.9,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "WALL throw 2",
+   "c": "674",
+   "peak": 10.4,
+   "b": 3,
+   "drop_b": 1,
+   "slow": 0.25,
+   "whip": true
+  },
+  {
+   "_": "FINISH jump",
+   "c": "696",
+   "peak": 4.4,
+   "b": 3,
+   "drop_b": 1,
+   "slow": 0.25
+  },
+  {
+   "_": "FINISH board",
+   "c": "683",
+   "peak": 1.6,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25
+  },
+  {
+   "_": "FINISH breathe (CTA)",
+   "c": "688",
+   "peak": 12.0,
+   "b": 4,
+   "drop_b": 1,
+   "slow": 0.25
+  }
+ ],
+ "end": {
+  "b": 4,
+  "title": "",
+  "sub": ""
+ }
+}

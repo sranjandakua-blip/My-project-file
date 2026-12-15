@@ -1,0 +1,317 @@
+#!/usr/bin/env python3
+"""Render a beat-synced 9:16 HYROX reel from an EDL json.
+
+EDL:
+{
+  "out": "build/female.mp4",
+  "music": "mus3/female.wav", "beats": "mus3/female_beats.json", "b0": 60,   # music starts at beat index b0
+  "pre": 0.0,               # seconds of music before beat b0 (lead-in), shot 0 starts at music time beats[b0]-pre
+  "fade_out": 1.5,
+  "shots": [
+    {"c": "612", "in": 3.0, "b": 4, "sp": [[0,1],[1,1]], "look": "color", "z": [1.0,1.06], "y": 0.5, "x": 0.5, "flash": 0}
+  ],
+  "end": {"b": 6, "title": "HYROX", "sub": "KUALA LUMPUR"}
+}
+ c      clip number (C###)
+ in     source in-point (s)
+ b      length in beats (cuts land on tracked beats)
+ sec    alternative to b: length in seconds (only for the first/last shots)
+ sp     speed control points [u(0..1 of shot), speed]; speed 1 = real time, 0.25 = 4x slow-mo
+ z      zoom start/end (1 = full frame)
+ x,y    framing centre 0..1 inside the portrait frame when zoomed / for landscape clips
+ look   color | bw
+ flash  white flash at the cut (0..1 strength)
+"""
+import json, math, os, subprocess, sys, glob
+
+W, H, FPS = 1080, 1920, 25
+RAW = None
+LANDSCAPE = {"651", "652", "653", "694"}
+
+G4 = "lut3d=file=/tmp/claude-0/s/385846606383/scratchpad/W/lut/aqpv.cube:interp=tetrahedral,curves=all='0/0.02 0.25/0.27 0.5/0.535 1/1'"
+G4_LUT = G4
+G_BODY = ("eq=contrast=1.12:brightness=-0.012,curves=all='0/0 0.08/0.055 0.5/0.5 0.92/0.95 1/1',"
+          "vibrance=intensity=0.22")
+NEAREST = False   # True: never blend frames (sharpest)
+SHARP = "unsharp=5:5:0.9:5:5:0"
+BW = ("hue=s=0,eq=contrast=1.32:brightness=-0.05,"
+      "curves=all='0/0 0.2/0.09 0.55/0.5 1/0.96'")
+FINISH = "vignette=angle=PI/7,noise=alls=2.5:allf=t"
+
+
+def clip_path(c):
+    g = glob.glob(os.path.join(RAW, f"A_0021C{c}A*.MP4"))
+    assert g, c
+    return g[0]
+
+
+def probe(p):
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                   "stream=r_frame_rate:format=duration", "-of", "json", p])
+    j = json.loads(out)
+    n, d = j["streams"][0]["r_frame_rate"].split("/")
+    return float(n) / float(d), float(j["format"]["duration"])
+
+
+def speed_at(sp, u):
+    if u <= sp[0][0]:
+        return sp[0][1]
+    for (u0, s0), (u1, s1) in zip(sp, sp[1:]):
+        if u <= u1:
+            if u1 == u0:
+                return s1
+            k = (u - u0) / (u1 - u0)
+            k = (1 - math.cos(math.pi * k)) / 2  # smooth ease
+            return s0 + (s1 - s0) * k
+    return sp[-1][1]
+
+
+def time_map(sp, D, n=48):
+    """list of (t_in, t_out) points; t_out in [0,D]"""
+    pts = [(0.0, 0.0)]
+    tin = 0.0
+    steps = 400
+    dt = D / steps
+    for i in range(steps):
+        u = (i + 0.5) / steps
+        tin += speed_at(sp, u) * dt
+        if (i + 1) % (steps // n) == 0:
+            pts.append((tin, (i + 1) * dt))
+    return pts
+
+
+def setpts_expr(pts):
+    # piecewise linear map T(input) -> output seconds, nested ifs
+    expr = None
+    segs = list(zip(pts, pts[1:]))
+    # build from the last segment backwards
+    (a0, b0), (a1, b1) = segs[-1]
+    k = (b1 - b0) / max(a1 - a0, 1e-6)
+    expr = f"{b0:.5f}+(T-{a0:.5f})*{k:.5f}"
+    for (a0, b0), (a1, b1) in reversed(segs[:-1]):
+        k = (b1 - b0) / max(a1 - a0, 1e-6)
+        expr = f"if(lt(T\\,{a1:.5f})\\,{b0:.5f}+(T-{a0:.5f})*{k:.5f}\\,{expr})"
+    return expr
+
+
+def ns_curve(s, D):
+    """normal -> sudden slow (-> whip). drop time in seconds into the shot = s['_drop']"""
+    pre = s.get("pre", 1.0)          # speed before the drop (real time)
+    slow = s.get("slow", 0.25)        # slow-mo speed
+    td = s["_drop"]
+    tr = 0.16                        # 4-frame snap
+    ud, ut = td / D, min((td + tr) / D, 0.98)
+    pts = [[0, pre], [ud, pre], [ut, slow]]
+    if s.get("whip"):
+        uw = max(ut + 0.01, 1 - 0.16 / D)
+        pts += [[uw, slow], [min(uw + 0.06 / D, 1), 5.0], [1, 5.0]]
+    else:
+        pts += [[1, slow]]
+    return pts
+
+
+def render_ext(s, D, nframes, out):
+    p = s["ext"]
+    sp = s.get("sp", [[0, 1], [1, 1]])
+    pts = time_map(sp, D)
+    need = pts[-1][0]
+    vf = [f"setpts='{setpts_expr(pts)}/TB'", f"fps={FPS}:round=near",
+          f"scale={W}:{H}:flags=lanczos", "unsharp=5:5:0.8:5:5:0"]
+    if s.get("look") == "bw":
+        vf.append(BW)
+    if s.get("flash"):
+        vf.append(f"eq=brightness='{s['flash']}*max(0\\,1-t/0.16)':eval=frame")
+    vf += ["tpad=stop_mode=clone:stop_duration=2", "format=yuv420p"]
+    script = out + ".vf"
+    open(script, "w").write(",".join(vf))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{s['in']:.3f}", "-t", f"{need + 0.3:.3f}", "-i", p,
+                    "-filter_script:v", script, "-frames:v", str(nframes), "-an",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-r", str(FPS), out], check=True)
+
+
+def render_img(s, D, nframes, out):
+    z0, z1 = s.get("z", [1.0, 1.07])
+    zt = f"({z0}+({z1}-{z0})*min(t/{D:.4f}\\,1))"
+    vf = [f"scale=-2:{H}:flags=lanczos", f"crop={W}:{H}", "fps=25",
+          f"scale=w='trunc({W}*{zt}/2)*2':h='trunc({H}*{zt}/2)*2':eval=frame:flags=bicubic",
+          f"crop={W}:{H}:'(in_w-{W})/2':'(in_h-{H})/2'", "unsharp=5:5:0.6:5:5:0"]
+    if s.get("look") == "bw":
+        vf.append(BW)
+    if s.get("flash"):
+        vf.append(f"eq=brightness='{s['flash']}*max(0\\,1-t/0.10)':eval=frame")
+    vf.append("format=yuv420p")
+    script = out + ".vf"
+    open(script, "w").write(",".join(vf))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-loop", "1", "-framerate", "25", "-i", s["img"],
+                    "-filter_script:v", script, "-frames:v", str(nframes), "-an",
+                    "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-r", str(FPS), out], check=True)
+
+
+def render_shot(s, D, nframes, out):
+    if "img" in s:
+        return render_img(s, D, nframes, out)
+    if "ext" in s:
+        return render_ext(s, D, nframes, out)
+    p = clip_path(s["c"])
+    fps_in, dur = probe(p)
+    if "_drop" in s:
+        sp = ns_curve(s, D)
+    else:
+        sp = s.get("sp", [[0, 1], [1, 1]])
+    pts = time_map(sp, D)
+    need = pts[-1][0]
+    if "peak" in s:   # source time of the action hit: land it exactly on the drop
+        tin = s["peak"] - s.get("pre", 1.0) * s["_drop"]
+    else:
+        tin = s["in"]
+    if tin < 0:
+        print(f"  WARN {s['c']}: in<0 ({tin:.2f}), clamping", file=sys.stderr)
+        tin = 0.0
+    if tin + need > dur - 0.05:
+        print(f"  WARN {s['c']}: needs {tin:.2f}+{need:.2f} > {dur:.2f}; clamping in", file=sys.stderr)
+        tin = max(0, dur - 0.05 - need)
+    z0, z1 = s.get("z", [1.0, 1.0])
+    fx, fy = s.get("x", 0.5), s.get("y", 0.5)
+    land = s["c"] in LANDSCAPE
+    exact = "_drop" in s and abs(s.get("slow", 0.25) * fps_in / FPS - round(s.get("slow", 0.25) * fps_in / FPS)) < 1e-6
+    resamp = f"fps={FPS}:round=near" if exact else f"framerate=fps={FPS}:scene=100"
+    realtime = "_drop" not in s and all(abs(v - 1) < 1e-6 for _, v in sp)
+    if NEAREST:
+        resamp = f"fps={FPS}:round=near"
+    elif realtime:
+        resamp = f"tmix=frames={max(1, round(fps_in / FPS / 2))},fps={FPS}:round=near"
+    vf = [f"setpts='{setpts_expr(pts)}/TB'", resamp]
+    if land:
+        cw = int(1080 * 1080 / 1920) // 2 * 2  # 608
+        vf.append(f"crop={cw}:1080:{int((2048 - cw) * fx)}:0")
+        vf.append(f"scale={W}:{H}:flags=lanczos")
+    else:
+        vf.append("transpose=2")  # 1080x2048 portrait
+        vf.append(f"crop={W}:{H}:0:{int((2048 - H) * fy)}")
+    if z0 != 1.0 or z1 != 1.0:
+        zt = f"({z0}+({z1}-{z0})*min(t/{D:.4f}\\,1))"
+        vf.append("format=gbrp10le")
+        vf.append(f"scale=w='trunc({W}*{zt}/2)*2':h='trunc({H}*{zt}/2)*2':eval=frame:flags=bicubic")
+        vf.append(f"crop={W}:{H}:'(in_w-{W})*{fx}':'(in_h-{H})*{fy}'")
+    vf.append(SHARP)
+    lk = BW if s.get("look") == "bw" else {"lut": G4_LUT, "body": G_BODY}.get(s.get("grade"), G4)
+    if lk:
+        vf.append(lk)
+    fl = s.get("flash", 0)
+    if fl:
+        vf.append(f"eq=brightness='{fl}*max(0\\,1-t/0.16)':eval=frame")
+    if s.get("whip"):
+        vf.append(f"avgblur=sizeX=36:sizeY=2:enable='gte(t\\,{D - 0.13:.3f})'")
+    if FINISH:
+        vf.append(FINISH)
+    vf.append("tpad=stop_mode=clone:stop_duration=2")
+    vf.append("format=yuv420p")
+    script = out + ".vf"
+    open(script, "w").write(",".join(vf))
+    cmd = ["ffmpeg", "-v", "error", "-y", "-ss", f"{tin:.3f}", "-t", f"{need + 0.3:.3f}", "-i", p,
+           "-filter_script:v", script, "-frames:v", str(nframes), "-an",
+           "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-r", str(FPS), out]
+    subprocess.run(cmd, check=True)
+
+
+def render_end(e, D, nframes, out):
+    font = "/usr/share/fonts/opentype/inter/Inter-Light.otf"
+    if not os.path.exists(font):
+        font = glob.glob("/usr/share/fonts/opentype/inter/Inter-*.otf")[0]
+    t, sub = e.get("title", "HYROX"), e.get("sub", "")
+    t_sp = " ".join(t)
+    s_sp = " ".join(sub).replace("   ", "     ")
+    a = "min(1\\,max(0\\,(t-0.15)/0.5))"
+    if not t:
+        vf = "noise=alls=4:allf=t,format=yuv420p"
+    else:
+      vf = (f"drawtext=fontfile={font}:text='{t_sp}':fontsize=104:fontcolor=white:alpha='{a}':"
+          f"x=(w-text_w)/2:y=(h/2)-110,"
+          f"drawtext=fontfile={font}:text='{s_sp}':fontsize=40:fontcolor=white@0.8:alpha='{a}':"
+          f"x=(w-text_w)/2:y=(h/2)+30,noise=alls=4:allf=t,format=yuv420p")
+    cmd = ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x050505:s={W}x{H}:r={FPS}",
+           "-vf", vf, "-frames:v", str(nframes), "-c:v", "libx264", "-preset", "medium", "-crf", "16", out]
+    subprocess.run(cmd, check=True)
+
+
+def main(edl_path, only=None):
+    global RAW, G4, FINISH, NEAREST
+    base = os.path.dirname(os.path.abspath(edl_path))
+    E = json.load(open(edl_path))
+    if E.get("grade") == "none":
+        G4 = ""
+    NEAREST = bool(E.get("nearest"))
+    if E.get("finish") is False:
+        FINISH = ""
+    RAW = os.path.join(base, "raw")
+    beats = json.load(open(os.path.join(base, E["beats"])))
+    b0 = E["b0"]
+    t_music0 = beats[b0] - E.get("pre", 0.0)
+    name = os.path.splitext(os.path.basename(edl_path))[0]
+    seg_dir = os.path.join(base, "build", name)
+    os.makedirs(seg_dir, exist_ok=True)
+    # timeline
+    items = list(E["shots"]) + ([dict(E["end"], end=True)] if E.get("end") else [])
+    def bt(x):
+        i = int(math.floor(x)); f = x - i
+        return beats[i] + (beats[i + 1] - beats[i]) * f if f else beats[i]
+    t = 0.0
+    bi = b0
+    bounds = []
+    for i, s in enumerate(items):
+        if "sec" in s:
+            t1 = t + s["sec"]
+            # snap bi to nearest beat after t1
+            bi = float(min(range(len(beats)), key=lambda k: abs(beats[k] - t_music0 - t1)))
+        else:
+            if i == 0 and E.get("pre"):
+                bi = b0
+            bi += s["b"]
+            t1 = bt(bi) - t_music0
+        if "drop_b" in s:
+            sb = bi - s["b"]
+            s["_drop"] = bt(sb + s["drop_b"]) - t_music0 - t
+        bounds.append((t, t1))
+        t = t1
+    total = t
+    files = []
+    for i, (s, (a, b)) in enumerate(zip(items, bounds)):
+        f0, f1 = round(a * FPS), round(b * FPS)
+        n = f1 - f0
+        D = n / FPS
+        out = os.path.join(seg_dir, f"s{i:02d}.mp4")
+        files.append(out)
+        if only is not None and i not in only and os.path.exists(out):
+            continue
+        tag = "END" if s.get("end") else s.get("c", "img" if "img" in s else "ext")
+        print(f"{i:2d} {tag:>4} {a:6.2f}-{b:6.2f} ({D:4.2f}s) {s.get('_', '')}", flush=True)
+        if s.get("end"):
+            render_end(s, D, n, out)
+        else:
+            render_shot(s, D, n, out)
+    json.dump({"t_music0": t_music0, "total": total, "drop_t": bt(E["drop_beat"]) - t_music0 if "drop_beat" in E else None,
+               "shots": [dict({k: v for k, v in s.items()}, t0=a, t1=b) for s, (a, b) in zip(items, bounds)]},
+              open(os.path.join(seg_dir, "timeline.json"), "w"), indent=1)
+    lst = os.path.join(seg_dir, "list.txt")
+    open(lst, "w").write("".join(f"file '{f}'\n" for f in files))
+    vid = os.path.join(seg_dir, "video.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", vid], check=True)
+    fo = E.get("fade_out", 1.5)
+    af = (f"atrim={t_music0:.3f}:{t_music0 + total:.3f},asetpts=PTS-STARTPTS,"
+          f"afade=t=in:d=0.04,afade=t=out:st={total - fo:.3f}:d={fo},loudnorm=I=-14:TP=-1.2:LRA=11,aresample=48000")
+    mix = os.path.join(base, E["mix"]) if E.get("mix") else None
+    if mix and os.path.exists(mix):
+        af = f"atrim=0:{total:.3f},afade=t=out:st={total - fo:.3f}:d={fo},loudnorm=I=-14:TP=-1.2:LRA=11,aresample=48000"
+    out = os.path.join(base, E["out"])
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", vid, "-i", mix if (mix and os.path.exists(mix)) else os.path.join(base, E["music"]),
+                    "-filter:a", af, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
+                    "-movflags", "+faststart", "-shortest", out], check=True)
+    print(f"done {out}  {total:.2f}s")
+
+
+if __name__ == "__main__":
+    only = None
+    if len(sys.argv) > 2:
+        only = {int(x) for x in sys.argv[2].split(",")}
+    main(sys.argv[1], only)
