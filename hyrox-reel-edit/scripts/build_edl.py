@@ -16,7 +16,10 @@ plan.json (all paths relative to W unless absolute):
   Label shots with "_": the SFX mixer puts letter clicks on a shot whose "_" contains "letters"
   and a steam burst on one whose "_" contains "smoke".
   "intro": [ ...shots... ],              # get look "bw" automatically
-  "body":  [ ...shots... ]               # get grade "body" automatically
+  "body":  [ ...shots... ]               # get grade "body" automatically; each needs "station":
+                                         # 1 SkiErg, 2 Sled Push, 3 Sled Pull, 4 Burpee Broad Jumps,
+                                         # 5 Rowing, 6 Farmers Carry, 7 Sandbag Lunges, 8 Wall Balls,
+                                         # "finish", "cta" -- checked to be complete and in this order
 }
 Shot forms (b = length in beats):
   {"c":"612","in":2.4,"b":0.5}                                    real-time cut
@@ -73,6 +76,27 @@ for s in intro + body:
                 break
         if len(found) != 1:
             errs.append(f"clip {c}: {len(found)} files match in {raw}")
+
+# fixed HYROX station order, the same for every edit
+STATIONS = {1: "SkiErg", 2: "Sled Push", 3: "Sled Pull", 4: "Burpee Broad Jumps", 5: "Rowing",
+            6: "Farmers Carry", 7: "Sandbag Lunges", 8: "Wall Balls", 9: "Finish", 10: "CTA"}
+ORDER = {"finish": 9, "cta": 10}
+seq = []
+for s in body:
+    st = s.get("station")
+    k = ORDER.get(str(st).lower(), st) if st is not None else None
+    if k not in STATIONS:
+        errs.append(f"body shot needs \"station\" 1-8, \"finish\" or \"cta\": {s.get('_', s)}")
+        continue
+    seq.append(k)
+if seq:
+    if seq != sorted(seq):
+        errs.append("body is out of station order: " + " > ".join(STATIONS[k] for k in seq))
+    miss = [STATIONS[k] for k in range(1, 10) if k not in seq]
+    if miss:
+        errs.append("stations missing from the body: " + ", ".join(miss))
+    if seq[-1] != 10:
+        errs.append("the body must end with the CTA shot (station \"cta\")")
 
 ib = sum(s["b"] for s in intro)
 need = P["drop_beat"] - P["b0"]

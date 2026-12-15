@@ -1,6 +1,6 @@
 ---
 name: hyrox-reel-edit
-description: Edit raw HYROX race footage into 9:16 beat-synced Instagram reels (couple, female, male) in the user's approved style. The intro is black and white with fast cuts, an event-banner hyperlapse, board-photo flash cuts, letter-by-letter HYROX and the race-start smoke. After the drop, each station plays at normal speed and then snaps into slow-mo, with a subtle contrast and vibrance grade, SFX from the user's library, and a HYROX / <CITY> CTA. Every job brings its own raw Drive folder and its own "files not to use" list, and the shots are picked fresh from that footage. Use it for any new HYROX event edit, or to re-cut or fix one.
+description: Edit raw HYROX race footage into 9:16 beat-synced Instagram reels (couple, female, male) in the user's approved style. The intro is black and white with fast cuts, an event-banner hyperlapse, board-photo flash cuts, letter-by-letter HYROX and the race-start smoke. After the drop, the 8 stations always run in the fixed HYROX order (SkiErg → Sled Push → Sled Pull → Burpee Broad Jumps → Rowing → Farmers Carry → Sandbag Lunges → Wall Balls → Finish); each shot plays at normal speed and then snaps into slow-mo, with a subtle contrast and vibrance grade, SFX from the user's library, and a HYROX / <CITY> CTA. Every job brings its own raw Drive folder and its own "files not to use" list, and the shots are picked fresh from that footage. Use it for any new HYROX event edit, or to re-cut or fix one.
 ---
 
 # HYROX reel edit: playbook
@@ -31,8 +31,9 @@ Get these from the user's message, or ask in one short question if any are missi
 | Music | One track per reel. Never reuse an earlier job's music unless asked. |
 | Reels wanted + athletes | E.g. couple / female / male; how to recognise each athlete. |
 | Event city | For the CTA (`HYROX` / `<CITY>`) and the banner / board shots. |
-| Station sequence | Default: 1 SkiErg → 2 Sled Push → 3 Sled Pull → 4 Burpee Broad Jumps → 5 Rowing → 6 Farmers Carry → 7 Sandbag Lunges → 8 Wall Balls → Finish. Follow the job's sequence reference if it differs. |
 | Final file names | E.g. `couple reel final`, `<Name> final`. |
+
+The **station sequence is fixed and the same for every edit** (§3a). You don't need to ask for it.
 
 If the user says "wait for my command", prepare everything (download, log, plan) but don't render until they say go.
 
@@ -56,7 +57,7 @@ Use a work dir `W` (for example `<scratchpad>/W`). If you use the bundled KL exa
 4. **Probe and log the footage:** `python3 -I scripts/log_clips.py W/raw W/log --rotate transpose=2`.
    - Read `W/log/clips.tsv` for size, fps, duration and codec, then view every `W/log/sheets/<key>.jpg`.
    - Choose the rotation from the first sheet: `transpose=2` for the KL Canon, otherwise `transpose=1` or `none`. Re-run if the sheets come out sideways.
-   - Write `W/shotlog.md` with: station → clips, athlete(s) in each, good moments (source seconds), action peaks, and the special shots: countdown, race-start smoke, event banner/board, finish board, celebration/CTA shot.
+   - Write `W/shotlog.md` grouped by the fixed station codes (§3a: SKI, PUSH, PULL, BBJ, ROW, FARM, LUNGE, WALL, plus RUN, START, FINISH) with: station → clips, athlete(s) in each, good moments (source seconds), action peaks, and the special shots: countdown, race-start smoke, event banner/board, finish board, celebration/CTA shot.
    - Note bad moments: bystander blocking, athlete out of frame, shaky, drinking/eating, unflattering.
    - Use `RAW=W/raw ROT=transpose=2 bash scripts/strips.sh out.jpg "<key> <start> <dur>" …` for 10 fps strips to find exact in/peak times.
 5. **Music:**
@@ -73,6 +74,7 @@ Use a work dir `W` (for example `<scratchpad>/W`). If you use the bundled KL exa
      - intro beats = drop − b0;
      - no excluded clips;
      - no placeholders left;
+     - every station 1–8 is present and in the fixed order, followed by finish, then cta;
      - every clip key resolves to exactly one file;
      - the music is long enough.
 8. **Render:** `python3 -I scripts/reel.py W/<reel>.json`. This takes 8–12 min per reel; run reels in parallel.
@@ -112,7 +114,28 @@ Keep exports out of git (`exports/` in `.git/info/exclude`). Don't commit media.
 
 ## 3. The approved style (apply to every job)
 
-### Intro (b0 → drop): black and white, fast cuts, about 24 beats
+### 3a. Station sequence: the same for every edit
+
+The body always follows the HYROX race order below. It is never reordered or skipped, and it ends with finish → CTA. Every body shot in a plan carries `"station"` (1–8, `"finish"`, `"cta"`); `build_edl.py` rejects a plan that is out of order or missing a station. Use 1–3 shots per station (a hero, plus 1–2 other angles or athletes), 3–7 beats each. Give the first one or two stations the longest shots, because they land on the drop.
+
+| # | Station (code) | What it looks like (for logging) | Slow-mo peak: put `peak` here | Good 2nd angles |
+|---|---|---|---|---|
+| 1 | **SkiErg** (SKI) | Athlete at the tall ski machine, pulling two handles down from overhead | Bottom of the double-arm pull: arms driven past the hips, body hinged, face straining | Face close-up, side profile, both partners side by side |
+| 2 | **Sled Push** (PUSH) | Pushing a weighted sled by its two vertical poles, body low and leaning in | Full leg drive: back leg straight, body at ~45°, sled moving | Low angle from the front, the feet driving, a wide shot under the arch |
+| 3 | **Sled Pull** (PULL) | Standing in a box and pulling the sled in hand over hand with a rope | The rope snapping tight on a big pull, body leaning back | Rope and hands close-up, the athlete walking the rope back |
+| 4 | **Burpee Broad Jumps** (BBJ) | Chest to the floor, then a two-foot jump forward, repeated down the lane | The athlete in the air at the top of the jump, or the landing | Face at the bottom of the burpee, a wide shot down the lane |
+| 5 | **Rowing** (ROW) | Seated on the rowing machine | End of the drive (legs straight, handle at the chest, lean back), or the exhausted face | Side-on stroke, face close-up |
+| 6 | **Farmers Carry** (FARM) | Walking fast carrying two heavy kettlebells | A stride with the bells swinging and the grip and shoulders loaded | Hands and bells close-up, walking towards the camera |
+| 7 | **Sandbag Lunges** (LUNGE) | Walking lunges with a sandbag on the shoulders | The bottom of the lunge (knee to the floor), or driving up out of it | Face under the bag, wristband or arm close-up |
+| 8 | **Wall Balls** (WALL) | Squat, then throw the medicine ball up to the target on the wall | The release: arms fully extended, ball leaving the hands (or the ball hitting the target) | Squat depth, catch and re-squat, partner throws |
+| — | **Finish** (FINISH) | Finish arch or results board, crossing the line | The board readable on screen, or the moment of crossing | Couple crossing together |
+| — | **CTA shot** | Celebration: jump, hug, smile, breath | The jump or the smile, timed under the CTA fade | — |
+
+Running and roxzone footage (RUN), the countdown and the start (START) are for the **intro only**. Intro bursts can use any station, in any order.
+
+### 3b. Reel structure
+
+#### Intro (b0 → drop): black and white, fast cuts, about 24 beats
 
 The order is in `templates/plan_template.json`:
 1. Event banner hyperlapse (1.5–2 beats).
@@ -129,16 +152,16 @@ Rules for the intro:
 - Label shots with `"_"`: the SFX mixer keys on `letters` and `smoke` in the label.
 - Not wanted: hyperlapses of other events (e.g. the "HYROX WORLD" arch), and shaky countdown sections.
 
-### Body (from the drop): no fast cuts
+#### Body (from the drop): no fast cuts
 
-- One hero shot per station, in station order, 3–6 beats each.
+- Stations 1–8 in the fixed order (§3a), 1–3 shots each, 3–7 beats per shot.
 - **Speed: normal 1×, then a sudden 4-frame snap into 0.25× slow-mo, landing on a beat at the action peak** (`peak` = source second of the action, `drop_b` ≈ 1 beat).
 - Add a `whip` on 2–3 transitions.
 - Then the finish / results board, then the CTA shot (a celebration: both jumping for the couple; a smile or breath for solo reels), then the black end card.
 - Each reel uses different clips per station where the footage allows.
 - Show the reel's own athletes, not other racers.
 
-### Colour and sharpness
+### 3c. Colour and sharpness
 
 | Section | Filter |
 |---|---|
@@ -149,7 +172,7 @@ Rules for the intro:
 
 `build_edl.py` sets these: intro → `look:"bw"`, body → `grade:"body"`, `grade:"none"`, `finish:false`, `nearest:true` (`fps=25:round=near`, never `tmix`/`framerate`, so it stays sharp).
 
-### Sound
+### 3d. Sound
 
 - **Music damping (light):** before the drop, a 3.8 kHz low-pass at −3 dB, opening through 6.5 kHz and 11 kHz to full over the last 2 beats. Heavy muffling was rejected.
 - **SFX from the user's library** (the "500+ Sound Effects" Drive folder `1NxGgnC9LGQC7GphWjvv5k87-maAo1F7M`, linked by the `.mht` in the KL edit folder; picks in `assets/sfx_library_picks.tsv`, saved as `<Folder>_<file name>` with spaces → `_`). Each is aligned on its loudest sample.
@@ -196,6 +219,7 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
   - Insert: `{"ext":"inserts/letters.mp4","in":5.73,"b":4,"sp":[[0,0.975],[1,0.975]]}`
   - Photo: `{"img":"photos_board/X.jpg","b":0.5,"flash":0.5,"z":[1.12,1.2]}`
   - Optional on any shot: `x`, `y` (0–1 framing), `z` [start, end] push-in, `flash`, `_` label.
+  - Body shots also need `"station"`: 1–8, `"finish"` or `"cta"` (§3a).
 - `reel.py` writes `build/<name>/timeline.json` with `t_music0`, `total`, `drop_t` and the t0/t1 of every shot. It is used by sfx2 and for the CTA time.
 
 ---
@@ -220,6 +244,7 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
   - no corrupted frames;
   - the right athlete is in frame and not blocked;
   - the intro is fully B&W and colour starts exactly on the drop;
+  - stations play in the fixed order (SkiErg → … → Wall Balls → Finish → CTA), each showing the reel's own athlete(s);
   - no flagged or excluded clip (`build_edl.py` checks exclusions; eyeball flagged shots);
   - the countdown is steady;
   - the CTA is centred, the widths match, and it holds to the end.
@@ -257,3 +282,17 @@ Key facts:
   - CTA shots: couple 694 (both jumping, landscape, x 0.48); Partner 688@12; Jason 693@10.
   - Jason: no 688 (drinking).
 - **CTA start times:** couple 48.74 s, Partner 55.24 s, Jason 54.89 s.
+- **Body picks by station** (clip@peak in seconds; the 2nd and 3rd angles follow):
+
+  | Station | Couple | Partner (female) | Jason (male) |
+  |---|---|---|---|
+  | 1 SkiErg | 616@1.0, 612@2.7, 614@4.8 | 614@12.0, 610@2.4 (0.5×) | 614@1.3, 617@3.9, 611@13.0 (0.5×) |
+  | 2 Sled Push | 620@5.0, 622@5.5, 622@17.2 | 622@7.8 | 622@20.6 |
+  | 3 Sled Pull | 627@19.3, 630@9.2 | 630@1.0, 627@1.2 | 630@19.0, 630@14.0 |
+  | 4 Burpee Broad Jumps | 636@26.0, 636@4.3 | 636@16.6, @33.3, @46.8 | 636@7.8, 636@12.6 |
+  | 5 Rowing | 646@1.0, 648@0.9 | 645@3.6, 644@2.0 | 647@8.4 |
+  | 6 Farmers Carry | 659@2.2, 661@2.2 | 662@8.0, 662@9.4 | 662@4.6, 660@6.2 |
+  | 7 Sandbag Lunges | 666@27.6, 664@13.6, 667@10.3 | 664@2.0, 667@0.6, 664@22.6 | 666@5.4, 667@4.3, @8.8, @10.3 |
+  | 8 Wall Balls | 675@1.8, 673@3.8 | 675@4.9, 674@10.4 | 673@7.5, 675@11.2 |
+  | Finish | 692@1.8, 683@1.6 | 696@4.4, 683@1.6 | 683@1.6 |
+  | CTA | 694@3.0 | 688@12.0 | 693@10.0 |

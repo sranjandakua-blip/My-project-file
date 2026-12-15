@@ -1,5 +1,5 @@
 {
- "_readme": "Copy to W/<reel>_plan.json, replace every CLIP/IN/PEAK with picks from this job's shot log, then: python3 -I scripts/build_edl.py W/<reel>_plan.json. Keys starting with _ are notes. Intro beats must add up to drop_beat - b0 (24 here).",
+ "_readme": "Copy to W/<reel>_plan.json, replace every CLIP/IN/PEAK with picks from this job's shot log, then: python3 -I scripts/build_edl.py W/<reel>_plan.json. Keys starting with _ are notes. Intro beats must add up to drop_beat - b0 (24 here). Body: 1-3 shots per station, always in the fixed order 1 SkiErg ... 8 Wall Balls, then finish, then cta (the station field is checked). Shorten or drop 2nd-angle shots to fit the music length.",
  "name": "couple",
  "music": "mus/couple.wav",
  "beats": "mus/couple_beats.json",
@@ -39,15 +39,23 @@
   {"_": "burst station", "c": "CLIP", "in": 0.0, "b": 0.5}
  ],
  "body": [
-  {"_": "1 SkiErg", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25},
-  {"_": "2 Sled Push", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
-  {"_": "3 Sled Pull", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25},
-  {"_": "4 Burpee Broad Jumps", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25},
-  {"_": "5 Rowing", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
-  {"_": "6 Farmers Carry", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25},
-  {"_": "7 Sandbag Lunges", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25},
-  {"_": "8 Wall Balls", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25},
-  {"_": "Finish board", "c": "CLIP", "in": 0.0, "b": 3},
-  {"_": "CTA shot (celebration)", "c": "CLIP", "in": 0.0, "b": 6}
+  {"_": "1 SkiErg - hero", "station": 1, "c": "CLIP", "peak": 0.0, "b": 6, "drop_b": 1, "slow": 0.25},
+  {"_": "1 SkiErg - 2nd angle", "station": 1, "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
+  {"_": "2 Sled Push - hero", "station": 2, "c": "CLIP", "peak": 0.0, "b": 5, "drop_b": 1, "slow": 0.25},
+  {"_": "2 Sled Push - 2nd angle", "station": 2, "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
+  {"_": "3 Sled Pull - hero", "station": 3, "c": "CLIP", "peak": 0.0, "b": 5, "drop_b": 1, "slow": 0.25},
+  {"_": "3 Sled Pull - 2nd angle", "station": 3, "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
+  {"_": "4 Burpee Broad Jumps - hero", "station": 4, "c": "CLIP", "peak": 0.0, "b": 5, "drop_b": 1, "slow": 0.25},
+  {"_": "4 Burpee Broad Jumps - 2nd angle", "station": 4, "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
+  {"_": "5 Rowing - hero", "station": 5, "c": "CLIP", "peak": 0.0, "b": 5, "drop_b": 1, "slow": 0.25},
+  {"_": "5 Rowing - 2nd angle", "station": 5, "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
+  {"_": "6 Farmers Carry - hero", "station": 6, "c": "CLIP", "peak": 0.0, "b": 5, "drop_b": 1, "slow": 0.25},
+  {"_": "6 Farmers Carry - 2nd angle", "station": 6, "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
+  {"_": "7 Sandbag Lunges - hero", "station": 7, "c": "CLIP", "peak": 0.0, "b": 5, "drop_b": 1, "slow": 0.25},
+  {"_": "7 Sandbag Lunges - 2nd angle", "station": 7, "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
+  {"_": "8 Wall Balls - hero", "station": 8, "c": "CLIP", "peak": 0.0, "b": 5, "drop_b": 1, "slow": 0.25},
+  {"_": "8 Wall Balls - 2nd angle", "station": 8, "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25, "whip": true},
+  {"_": "Finish board / arch", "station": "finish", "c": "CLIP", "peak": 0.0, "b": 4, "drop_b": 1, "slow": 0.25},
+  {"_": "CTA shot (celebration)", "station": "cta", "c": "CLIP", "peak": 0.0, "b": 6, "drop_b": 1, "slow": 0.25}
  ]
 }
