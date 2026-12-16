@@ -246,6 +246,9 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
   - Insert: `{"ext":"inserts/letters.mp4","in":5.73,"b":4,"sp":[[0,0.975],[1,0.975]]}`
   - Photo: `{"img":"photos_board/X.jpg","b":0.5,"flash":0.5,"z":[1.12,1.2]}`
   - Optional on any shot: `x`, `y` (0–1 framing), `z` [start, end] push-in, `flash`, `_` label, `stab` (vidstab smoothing frames, 20–40, for handheld shots; §4).
+  - `"mblur": 1`: real shutter motion blur (200 fps + `tmix`) on the **fast** parts of a speed ramp only (speed ≥ `mb_thr`, default 1.5). The slow parts stay frame-exact and sharp. Use it on every extreme ramp.
+  - Photos: `"fit": [cx, cy, w]` frames the photo (centre 0–1 and the fraction of the photo's width the 9:16 frame covers). Use it to line a photo up with a video for a **match cut** (below).
+  - `mb_in` / `mb_out` take `"s": 1.4–1.6` for a stronger whip blur.
   - Body shots also need `"station"`: 1–8, `"finish"` or `"cta"` (§3a).
   - **Intro effects** (any shot type):
     - `"z_ease": "out"|"in"`: punch or accelerating zoom.
@@ -263,6 +266,13 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
   - **Per-reel:** `"music_fx": "radio_pump"` or `"hp_gap"` (+ `"gap_b": 0.5`) (default: low-pass damping), and `"drop_sfx": [[file, offset, gain, max dur], …]`.
   - `"no_footage": [6]`: a station that was never filmed in this job's raw folder. build_edl skips it with a warning instead of failing. Tell the user in the delivery message (KL Doubles had no Farmers Carry footage).
   - **Keep a clip's own sound:** `"orig_audio": true` (+ optional `"orig_db": -17` camera-sound loudness, `"duck_db": -12` music duck). sfx2 lays the camera audio under the shot, ducks the music, and brings the music back over the shot's last 1.5 beats. Play such shots at 1× so the sound stays in sync.
+- **Photo ↔ video match cuts** (KL Doubles v3, the user asked for "match cut transitions with photos and videos combined"):
+  - Pair a photographer's still with a clip of the same moment and pose. Search the photo contact sheets by station, e.g. rowing close-up photo → rowing close-up clip.
+  - **Intro: video → photo.** The clip ramps 3–4× (with `mblur`) and slams into 0.12–0.25× on the pose, then cuts to the photo of that pose (0.5–0.75 beat, shutter click, flash 0.45), which whips out (`mb_out` `s` 1.6). Compute the clip's `in` from the ramp so its **last** frame is the matched pose (`examples/kl-doubles/make_plan_v3.py`, `ending()`).
+  - **Body: photo → video.** A 1-beat photo (zoom 1.08 → 1.0, `z_ease: out`, shutter + flash SFX) "comes alive" as the station's video. Its fit must match the video's **first** frame (peak − drop_b beats).
+  - Line them up with `JOB=<job> python3 scripts/match_pair.py out.jpg 2401:744@0.69:fit=0.33,0.52,0.55 …`. It draws grids on the photo, on the fitted crop and on the video frame. Match the head position and size: w = (face width in the photo) ÷ (face width in the frame).
+  - Photos come from Drive as 6960×4640 with an EXIF rotation. Apply `ImageOps.exif_transpose` and save them 2400 px wide, so a tight `fit` stays sharp.
+  - Graphic matches work too: a FINISH-sign photo → the finish smoke clip; a photo of the results board → the board video.
 - `reel.py` writes `build/<name>/timeline.json` with `t_music0`, `total`, `drop_t` and the t0/t1 of every shot. It is used by sfx2 and for the CTA time.
 
 ---
@@ -277,6 +287,8 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
 - Remove shaky, awkward or off-brand moments when flagged (KL: shaky countdown start, athlete drinking from a cup). Never end on drinking or eating: end on a celebration (a jump or a smile), and cut it while the athlete is still in frame, not on a landing that leaves the frame.
 - Name the finals exactly as asked. Send the trial files with the date in the name: `HYROX_<City>_<Reel>_reel_TRIAL<n>_<dd-mm-yyyy>.mp4`.
 - Wait when told "wait for my command".
+- "More dynamic" intro = extreme speed curves, 3–4× with shutter blur → 0.12–0.25× slams (100 fps clips for anything under 0.5×), directional whip blur between shots, and photo/video match cuts. Keep the vocal-cue syncs (freeze on "You ready?", cannons on "Let's go!", where cannons go slow 0.25× → crowd rush 3.5×).
+- Inserts: check how long the useful part of an insert lasts before speeding it up. The Threads banner is only 0.75 s, then cuts to another shot, so 2.4× ran into it.
 - Keep the first body shots after the drop short: 2.5–3 beats each (~2 s at 85 BPM). 4+ beats felt "too long" right after the drop.
 - Never keep a blurred or soft frame, and never show an athlete falling, stumbling or dropping to the knees: end the shot before it.
 - The last shots (finish and CTA) must be steady: a locked-off or stabilised shot, not a handheld celebration.
@@ -365,5 +377,6 @@ Key facts:
 - Music: "Remember The Name" (Fort Minor), 85 BPM, constant grid `11.73 + k·0.70585`. The edit runs from 0.44 s to beat 47, then splices to beat 255 (the last chorus) to skip the explicit line at 0:45. "Remember the name" lands on the CTA. Files: `examples/kl-doubles/`.
 - Style C intro (§3b). Plan: `examples/kl-doubles/doubles.plan.json`; picks are in its `"_"` labels.
 - Avoid: 704 5.6–6.9 s (passer-by and marshal in the foreground), 710 (soft/blurred push), 716 after 2.4 s (he falls to his knees), 719 4–5 s (holding a gel), 731 from 3.4 s (foreground blur), 746 4–4.7 s, 753 celebration and 759 board pose (handheld, jitter 10–48), 758 close-up (faces under the CTA), 759 as CTA (its own board text clashes with the title).
+- v3 (feedback round 2: "intro more dynamic, more motion blur, extreme speed curves, best clips, photo + video match cuts"): plan `examples/kl-doubles/doubles.plan.json`, generated by `make_plan_v3.py`. Best extra clips found on a full re-check: 720 2.6 (running face close), 730 3.6–5.2 (close face, best close-up), 725 1.0–1.6 (burpee under amazfit), 738 0.8–2.4 (front lunge), 727 5.2–7.6 (rowing). Photo pairs: 2304↔720, 2357↔730, 2346↔725, 2327↔718 (intro); 2283↔712@20.3, 2379↔727@5.3, 2401↔744@0.7, 2433 FINISH sign↔753 smoke, 2436 board↔754 (body). Body before the CTA must stay 59 beats so "remember the name" lands on the CTA (t0 52.94).
 - Feedback round 1 (approved changes, plan v2): SKI shots cut to 3 + 2.5 beats; push 710 → 712 @21 (sharp); 716 trimmed to end at 2.35 s, then 718 (partner under the KL board); 709 arch run added to keep 60 s; finish = 753 smoke (`stab 30`) → 754 results board (`stab 20`); CTA = 753 @9.85 s joined hands raised (`sp 0.5`, `stab 40`), title in the smoke above them.
 

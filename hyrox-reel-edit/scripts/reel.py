@@ -22,6 +22,10 @@ EDL:
  look   color | bw
  flash  white flash at the cut (0..1 strength)
  stab   smoothing frames for a two-pass vidstab (e.g. 30) on handheld shots
+ mblur  shutter motion blur on the FAST parts of a speed ramp (speed >= mb_thr, default 1.5):
+        0..1 shutter (1 = 360 deg). The slow parts stay sharp (no blending).
+ fit    photos only: [cx, cy, w] framing in the photo (centre 0..1, w = fraction of the photo
+        width the 9:16 frame covers): line a photo up with the next/previous video for a match cut
 """
 import json, math, os, subprocess, sys, glob
 
@@ -98,6 +102,32 @@ def time_map(sp, D, n=48):
     return pts
 
 
+def fast_windows(sp, D, thr):
+    """output-time intervals where the speed curve is >= thr"""
+    out, a, steps = [], None, 200
+    for i in range(steps + 1):
+        u = i / steps
+        f = speed_at(sp, u) >= thr
+        if f and a is None:
+            a = u * D
+        if (not f or i == steps) and a is not None:
+            out.append((max(0, a - 0.02), u * D + 0.02))
+            a = None
+    return out
+
+
+def mblur_graph(s, sp, D, resamp, fmt="yuv422p10"):
+    """split the retimed stream: sharp resample for slow parts, 200 fps + tmix (a real shutter)
+    swapped in over the fast parts"""
+    win = fast_windows(sp, D, s.get("mb_thr", 1.5))
+    if not win:
+        return resamp
+    n = max(2, round(8 * float(s["mblur"])))
+    en = "+".join(f"between(t\\,{a:.3f}\\,{b:.3f})" for a, b in win)
+    return (f"split[mA][mB];[mA]{resamp}[m1];[mB]fps=200:round=near,tmix=frames={n},fps={FPS}:round=near[m2];"
+            f"[m1][m2]overlay=format={fmt}:eof_action=pass:enable='{en}'")
+
+
 def setpts_expr(pts):
     # piecewise linear map T(input) -> output seconds, nested ifs
     expr = None
@@ -169,12 +199,13 @@ def fx_chain(s, D):
         if not m:
             continue
         m = m if isinstance(m, dict) else {}
-        tt, hz = m.get("t", 0.12), m.get("dir", "h") == "h"
+        tt, hz, ks = m.get("t", 0.12), m.get("dir", "h") == "h", m.get("s", 1.0)
         for k, size in enumerate((44, 24, 10)):
             a, b = tt * k / 3, tt * (k + 1) / 3
             if at_end:
                 a, b = D - tt * (3 - k) / 3, D - tt * (2 - k) / 3
                 size = (10, 24, 44)[k]
+            size = int(size * ks)
             sx, sy = (size, 1) if hz else (1, size)
             vf.append(f"avgblur=sizeX={sx}:sizeY={sy}:enable='between(t\\,{a:.3f}\\,{b:.3f})'")
     if s.get("invert"):
@@ -213,7 +244,10 @@ def render_ext(s, D, nframes, out):
     sp = s.get("sp", [[0, 1], [1, 1]])
     pts = time_map(sp, D)
     need = pts[-1][0]
-    vf = [f"setpts='{setpts_expr(pts)}/TB'", f"fps={FPS}:round=near",
+    rs = f"fps={FPS}:round=near"
+    if s.get("mblur"):
+        rs = mblur_graph(s, sp, D, rs, "yuv420")
+    vf = [f"setpts='{setpts_expr(pts)}/TB'", rs,
           f"scale={W}:{H}:flags=lanczos", "unsharp=5:5:0.8:5:5:0"]
     if s.get("z") and s["z"] != [1.0, 1.0]:
         zt = zoom_t(s, D)
@@ -235,11 +269,21 @@ def render_ext(s, D, nframes, out):
 def render_img(s, D, nframes, out):
     s = dict(s, z=s.get("z", [1.0, 1.07]))
     zt = zoom_t(s, D)
-    vf = [f"scale=-2:{H}:flags=lanczos", f"crop={W}:{H}", "fps=25",
+    if s.get("fit"):
+        cx, cy, fw = s["fit"]
+        cw = f"trunc(min(iw*{fw}\\,ih*9/16)/2)*2"
+        ch = f"trunc(min(ih\\,iw*{fw}*16/9)/2)*2"
+        base = [f"crop=w='{cw}':h='{ch}':x='max(0\\,min(iw-ow\\,iw*{cx}-ow/2))':y='max(0\\,min(ih-oh\\,ih*{cy}-oh/2))'",
+                f"scale={W}:{H}:flags=lanczos"]
+    else:
+        base = [f"scale=-2:{H}:flags=lanczos", f"crop={W}:{H}"]
+    vf = base + ["fps=25",
           f"scale=w='trunc({W}*{zt}/2)*2':h='trunc({H}*{zt}/2)*2':eval=frame:flags=bicubic",
           f"crop={W}:{H}:'(in_w-{W})/2':'(in_h-{H})/2'", "unsharp=5:5:0.6:5:5:0"]
     if s.get("look") == "bw":
         vf.append(BW)
+    elif s.get("grade") == "body":
+        vf.append(G_BODY)
     if s.get("flash"):
         vf.append(f"eq=brightness='{s['flash']}*max(0\\,1-t/0.10)':eval=frame")
     vf += fx_chain(s, D)
@@ -285,6 +329,8 @@ def render_shot(s, D, nframes, out):
         resamp = f"fps={FPS}:round=near"
     elif realtime:
         resamp = f"tmix=frames={max(1, round(fps_in / FPS / 2))},fps={FPS}:round=near"
+    if s.get("mblur"):
+        resamp = mblur_graph(s, sp, D, resamp)
     vf = [f"setpts='{setpts_expr(pts)}/TB'", resamp]
     if rot and rot != "none":
         vf.append(rot)  # make the clip upright (KL Canon: 2048x1080 -> 1080x2048)
