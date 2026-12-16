@@ -1,5 +1,5 @@
 {
- "out": "out/male_trial7.mp4",
+ "out": "out/male_v8.mp4",
  "music": "mus3/male.wav",
  "beats": "mus3/male_beats.json",
  "b0": 69,
@@ -184,11 +184,17 @@
    "look": "bw"
   },
   {
-   "_": "burst",
-   "c": "630",
-   "in": 18.2,
+   "_": "burst (new pull footage)",
+   "c": "selfpull",
+   "in": 12.95,
    "b": 0.5,
-   "look": "bw"
+   "look": "bw",
+   "z": [
+    1.7,
+    1.75
+   ],
+   "x": 0.22,
+   "y": 0.71
   },
   {
    "_": "burst",
@@ -258,23 +264,35 @@
    "grade": "body"
   },
   {
-   "_": "PULL",
-   "c": "630",
-   "peak": 19.0,
+   "_": "PULL new footage: rope pull next to partner",
+   "c": "selfpull",
+   "peak": 4.05,
    "b": 5,
    "drop_b": 2,
    "slow": 0.25,
-   "grade": "body"
+   "grade": "body",
+   "z": [
+    1.75,
+    1.85
+   ],
+   "x": 0.24,
+   "y": 0.435
   },
   {
-   "_": "PULL 2",
-   "c": "630",
-   "peak": 14.0,
+   "_": "PULL 2 new footage: hand over hand",
+   "c": "selfpull",
+   "peak": 14.5,
    "b": 4,
    "drop_b": 1,
    "slow": 0.25,
-   "whip": true,
-   "grade": "body"
+   "whip": false,
+   "grade": "body",
+   "z": [
+    1.7,
+    1.8
+   ],
+   "x": 0.28,
+   "y": 0.71
   },
   {
    "_": "BURPEE",
@@ -419,7 +437,7 @@
  "grade": "none",
  "finish": false,
  "nearest": true,
- "mix": "build/male_trial7/mix.wav",
+ "mix": "build/male_v8/mix.wav",
  "raw_dir": "raw",
  "clip_glob": "A_0021C{c}A*.MP4",
  "rotate": "transpose=2",

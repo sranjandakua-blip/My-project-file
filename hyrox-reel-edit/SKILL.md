@@ -313,6 +313,14 @@ Key facts:
   - Finish board 683.
   - CTA shots: couple 694 (both jumping, landscape, x 0.48); Partner 696@4.4 (finish jump, 5 beats, ends while she's in the air); Jason 693@10.
   - **Never use 688 in any reel**: the athlete drinking from a cup (removed from both Jason and Partner).
+  - **Jason's own feedback:** never show him eating his gel (630 from ~17.5–20 s) or bent over with his stomach showing (630 around 13.5–15 s).
+    - Both sled pull shots and the intro burst 630@18.2 now come from the extra footage he sent: Drive file `1irPCRNgr3jfrjuD1Hqj7bkSbVLuryxIM`, a 15 s Canon clip at 100 fps, rotated like the rest. It is saved as `raw/A_0021CselfpullA_jason_sled_pull.MP4` (clip key `selfpull`).
+    - It's a wide shot with a blurred woman in the foreground, so zoom in to about 1.75× on Jason:
+      - rope pull beside his partner: `peak 4.05, x 0.24, y 0.435`;
+      - hand over hand: `peak 14.5, x 0.28, y 0.71`, no whip (the clip ends at 15.1 s);
+      - intro burst: `in 12.95`.
+    - Avoid source 2.0–3.4 s and 13.5–13.8 s, where people walk through the foreground.
+  - **Athlete feedback is final:** when an athlete flags a moment (eating, drinking, an unflattering angle), remove *every* shot from that moment, intro bursts included, and fill the gap with the footage they supply.
 - **CTA start times:** couple 48.74 s, Partner 57.14 s (v9, 62.0 s long), Jason 54.89 s.
 - **Partner (female) v10 (current final):** Style B intro (§3b table). The exact EDL is `edl/partner_female_final.json`.
 - **Partner (female) v8:**
@@ -324,7 +332,7 @@ Key facts:
   |---|---|---|---|
   | 1 SkiErg | 616@1.0, 612@2.7, 614@4.8 | 614@12.0, 610@2.4 (0.5×) | 614@1.3, 617@3.9, 611@13.0 (0.5×) |
   | 2 Sled Push | 620@5.0, 622@5.5, 622@17.2 | 622@7.8 | 622@20.6 |
-  | 3 Sled Pull | 627@19.3, 630@9.2 | 630@1.0, 627@1.2 | 630@19.0, 630@14.0 |
+  | 3 Sled Pull | 627@19.3, 630@9.2 | 630@1.0, 627@1.2 | selfpull@4.05, selfpull@14.5 (athlete's footage) |
   | 4 Burpee Broad Jumps | 636@26.0, 636@4.3 | 636@16.6, @33.3, @46.8 | 636@7.8, 636@12.6 |
   | 5 Rowing | 646@1.0, 648@0.9 | 645@3.6, 644@2.0 | 647@8.4 |
   | 6 Farmers Carry | 659@2.2, 661@2.2 | 662@8.0, 662@9.4 | 662@4.6, 660@6.2 |
