@@ -1,5 +1,5 @@
 {
- "name": "doubles_v3",
+ "name": "doubles_v4",
  "music": "mus/rtn_edit.wav",
  "beats": "mus/rtn_edit_beats.json",
  "b0": 0,
@@ -602,28 +602,33 @@
    "img": "photos/2G2A2283.jpg",
    "fit": [
     0.45,
-    0.5,
+    0.59,
     0.45
    ],
-   "b": 1,
+   "b": 0.5,
    "z": [
-    1.08,
+    1.15,
     1.0
    ],
    "z_ease": "out",
-   "flash": 0.35,
+   "flash": 0.4,
    "station": 2,
+   "mb_out": {
+    "dir": "h",
+    "t": 0.1,
+    "s": 1.6
+   },
    "_": "PUSH match photo -> 712",
    "sfx": [
     [
      "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
      0,
-     -10
+     -9
     ],
     [
-     "Camera_Effects_Camera_Flash.mp3",
-     0.02,
-     -16
+     "Whoosh_26_Cool_Whip_B.wav",
+     "end-0.02",
+     -13
     ]
    ]
   },
@@ -631,10 +636,12 @@
    "station": 2,
    "c": "712",
    "peak": 21.0,
-   "b": 3,
+   "b": 3.5,
    "drop_b": 1,
    "slow": 0.5,
-   "_": "PUSH sharp (photo comes alive)"
+   "pre": 2.5,
+   "mblur": 1,
+   "_": "PUSH sharp (photo comes alive at 2.5x)"
   },
   {
    "station": 2,
@@ -699,25 +706,30 @@
     0.464,
     0.5
    ],
-   "b": 1,
+   "b": 0.5,
    "z": [
-    1.08,
+    1.15,
     1.0
    ],
    "z_ease": "out",
-   "flash": 0.35,
+   "flash": 0.4,
    "station": 5,
+   "mb_out": {
+    "dir": "v",
+    "t": 0.1,
+    "s": 1.6
+   },
    "_": "ROW match photo -> 727",
    "sfx": [
     [
      "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
      0,
-     -10
+     -9
     ],
     [
-     "Camera_Effects_Camera_Flash.mp3",
-     0.02,
-     -16
+     "Whoosh_26_Cool_Whip_B.wav",
+     "end-0.02",
+     -13
     ]
    ]
   },
@@ -725,49 +737,58 @@
    "station": 5,
    "c": "727",
    "peak": 6.4,
-   "b": 4,
-   "drop_b": 1.5,
+   "b": 4.5,
+   "drop_b": 1,
    "slow": 0.25,
    "whip": true,
-   "_": "ROW 2 (photo comes alive)"
+   "pre": 2.5,
+   "mblur": 1,
+   "_": "ROW 2 (photo comes alive at 2.5x)"
   },
   {
    "img": "photos/2G2A2401.jpg",
    "fit": [
     0.33,
-    0.52,
+    0.566,
     0.55
    ],
-   "b": 1,
+   "b": 0.5,
    "z": [
-    1.08,
+    1.15,
     1.0
    ],
    "z_ease": "out",
-   "flash": 0.35,
+   "flash": 0.4,
    "station": 7,
+   "mb_out": {
+    "dir": "h",
+    "t": 0.1,
+    "s": 1.6
+   },
    "_": "LUNGE match photo -> 744",
    "sfx": [
     [
      "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
      0,
-     -10
+     -9
     ],
     [
-     "Camera_Effects_Camera_Flash.mp3",
-     0.02,
-     -16
+     "Whoosh_26_Cool_Whip_B.wav",
+     "end-0.02",
+     -13
     ]
    ]
   },
   {
    "station": 7,
    "c": "744",
-   "peak": 1.4,
-   "b": 3.5,
-   "drop_b": 1,
+   "peak": 1.6,
+   "b": 4,
+   "drop_b": 0.75,
    "slow": 0.25,
-   "_": "LUNGE close (photo comes alive)"
+   "pre": 2.0,
+   "mblur": 1,
+   "_": "LUNGE close (photo comes alive at 2x)"
   },
   {
    "station": 7,
@@ -804,25 +825,30 @@
     0.5,
     0.84
    ],
-   "b": 1,
+   "b": 0.5,
    "z": [
-    1.08,
+    1.15,
     1.0
    ],
    "z_ease": "out",
-   "flash": 0.35,
+   "flash": 0.4,
    "station": "finish",
+   "mb_out": {
+    "dir": "v",
+    "t": 0.1,
+    "s": 1.6
+   },
    "_": "FINISH sign photo -> smoke",
    "sfx": [
     [
      "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
      0,
-     -10
+     -9
     ],
     [
-     "Camera_Effects_Camera_Flash.mp3",
-     0.02,
-     -16
+     "Whoosh_26_Cool_Whip_B.wav",
+     "end-0.02",
+     -13
     ]
    ]
   },
@@ -830,11 +856,13 @@
    "station": "finish",
    "c": "753",
    "peak": 4.8,
-   "b": 3,
-   "drop_b": 1.5,
+   "b": 3.5,
+   "drop_b": 1,
    "slow": 0.25,
    "stab": 30,
-   "_": "FINISH through the smoke"
+   "pre": 2.5,
+   "mblur": 1,
+   "_": "FINISH: runs in at 2.5x, slow-mo in the smoke"
   },
   {
    "img": "photos/2G2A2436.jpg",
@@ -843,35 +871,59 @@
     0.55,
     0.6
    ],
-   "b": 1,
+   "b": 0.5,
    "z": [
-    1.08,
+    1.15,
     1.0
    ],
    "z_ease": "out",
-   "flash": 0.35,
+   "flash": 0.4,
    "station": "finish",
+   "mb_out": {
+    "dir": "h",
+    "t": 0.1,
+    "s": 1.6
+   },
    "_": "results board photo -> board video",
    "sfx": [
     [
      "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
      0,
-     -10
+     -9
     ],
     [
-     "Camera_Effects_Camera_Flash.mp3",
-     0.02,
-     -16
+     "Whoosh_26_Cool_Whip_B.wav",
+     "end-0.02",
+     -13
     ]
    ]
   },
   {
    "station": "finish",
    "c": "754",
-   "in": 2.0,
-   "b": 4,
+   "in": 1.2,
+   "b": 4.5,
    "stab": 20,
-   "_": "FINISH results board (steady)"
+   "sp": [
+    [
+     0,
+     2.5
+    ],
+    [
+     0.18,
+     2.5
+    ],
+    [
+     0.32,
+     1.0
+    ],
+    [
+     1,
+     1.0
+    ]
+   ],
+   "mblur": 1,
+   "_": "FINISH results board: 2.5x in, settles to 1x"
   },
   {
    "station": "cta",
