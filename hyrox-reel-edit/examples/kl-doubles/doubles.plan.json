@@ -1,5 +1,5 @@
 {
- "name": "doubles_v5",
+ "name": "doubles_v6",
  "music": "mus/rtn_edit.wav",
  "beats": "mus/rtn_edit_beats.json",
  "b0": 0,
@@ -40,8 +40,8 @@
  "intro": [
   {
    "c": "720",
-   "in": 0.398,
-   "b": 1.75,
+   "in": 0.716,
+   "b": 1.5,
    "sp": [
     [
      0,
@@ -61,7 +61,7 @@
     ]
    ],
    "mblur": 1,
-   "_": "run-in: 3.2x with shutter blur, slams to 0.25x on his face",
+   "_": "[H] run-in: 3.2x with shutter blur, slams to 0.25x on his face",
    "sfx": [
     [
      "Camera_Effects_Old_Film_Camera_Sound_Effect.mp3",
@@ -70,12 +70,12 @@
     ],
     [
      "Whoosh_Copy_of_Fast_Whoosh.wav",
-     0.25,
+     0.2,
      -13
     ],
     [
      "Cinematic_SFX_Copy_of_Reverse_Suction_01.wav",
-     0.62,
+     0.5,
      -15
     ]
    ]
@@ -83,27 +83,33 @@
   {
    "img": "photos/2G2A2304.jpg",
    "fit": [
-    0.544,
-    0.57,
-    0.52
+    0.42,
+    0.5,
+    0.84
    ],
-   "b": 0.75,
+   "b": 1.0,
    "z": [
-    1.0,
-    1.05
+    1.35,
+    1.0
    ],
    "flash": 0.45,
+   "z_ease": "out",
    "mb_out": {
     "dir": "h",
     "t": 0.14,
     "s": 1.6
    },
-   "_": "MATCH photo: same run pose",
+   "_": "[B] MATCH photo: punches out to reveal both of them running side by side",
    "sfx": [
     [
      "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
      0,
      -9
+    ],
+    [
+     "Whoosh_11_Low_Quick.wav",
+     0.05,
+     -14
     ],
     [
      "Whoosh_26_Cool_Whip_B.wav",
@@ -181,8 +187,8 @@
   },
   {
    "c": "730",
-   "in": 2.104,
-   "b": 1.25,
+   "in": 2.802,
+   "b": 0.75,
    "sp": [
     [
      0,
@@ -202,16 +208,16 @@
     ]
    ],
    "mblur": 1,
-   "_": "row close: 4x blur -> 0.15x on his face",
+   "_": "[H] row close: 4x blur -> 0.15x on his face",
    "sfx": [
     [
      "Whoosh_12_Zoom_by.wav",
-     0.15,
+     0.05,
      -13
     ],
     [
      "Whoosh_beat_slowing.mp3",
-     0.45,
+     0.25,
      -14
     ]
    ]
@@ -234,7 +240,7 @@
     "t": 0.12,
     "s": 1.6
    },
-   "_": "MATCH photo: rowing face",
+   "_": "[H] MATCH photo: rowing face",
    "sfx": [
     [
      "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
@@ -249,9 +255,9 @@
    ]
   },
   {
-   "c": "745",
-   "in": 4.632,
-   "b": 1.0,
+   "c": "747",
+   "in": 0.173,
+   "b": 1.5,
    "sp": [
     [
      0,
@@ -271,30 +277,35 @@
     ]
    ],
    "mblur": 1,
-   "_": "wall ball: 3.5x -> 0.12x as his arms go up",
+   "_": "[P] partner wall ball: 3.5x -> 0.12x as he catches",
    "sfx": [
     [
+     "Whoosh_Copy_of_Fast_Whoosh.wav",
+     0.1,
+     -14
+    ],
+    [
      "Cinematic_SFX_Copy_of_Hit_Fast_Air_Burst_01.wav",
-     0.38,
+     0.5,
      -12
     ]
    ]
   },
   {
    "c": "726",
-   "in": 0.25,
-   "b": 1.5,
+   "in": 0.185,
+   "b": 0.75,
    "sp": [
     [
      0,
      2.6
     ],
     [
-     0.25,
+     0.5,
      2.6
     ],
     [
-     0.32,
+     0.62,
      0.02
     ],
     [
@@ -304,35 +315,72 @@
    ],
    "mblur": 1,
    "rgb": 12,
-   "_": "you ready? fast flex -> freeze frame + rgb split",
+   "_": "[H] \"You...\" his flex -> freeze + rgb split",
    "sfx": [
     [
      "Anime_SFX_Kick_impact.mp3",
-     0.34,
-     -13
+     0.3,
+     -13,
+     null,
+     -0.3
+    ]
+   ]
+  },
+  {
+   "c": "731",
+   "in": 5.552,
+   "b": 0.75,
+   "sp": [
+    [
+     0,
+     2.0
+    ],
+    [
+     0.5,
+     2.0
+    ],
+    [
+     0.62,
+     0.02
+    ],
+    [
+     1,
+     0.02
+    ]
+   ],
+   "mblur": 1,
+   "rgb": 12,
+   "_": "[P] \"...ready?\" partner turns to camera -> freeze + rgb split",
+   "sfx": [
+    [
+     "Anime_SFX_Kick_impact.mp3",
+     0.3,
+     -13,
+     null,
+     0.3
     ],
     [
      "C_ear_ring.wav",
-     0.36,
+     0.32,
      -26
     ]
    ]
   },
   {
-   "c": "725",
-   "in": 0.511,
-   "b": 1.0,
+   "c": "723",
+   "in": 11.479,
+   "b": 1.25,
    "sp": [
     [
      0,
-     2.4
+     3.0
     ],
     [
-     0.3,
-     2.4
+     0.35,
+     3.0
     ],
     [
-     0.46,
+     0.5,
      0.15
     ],
     [
@@ -346,7 +394,7 @@
     "t": 0.1,
     "s": 1.4
    },
-   "_": "burpee: 4x -> 0.15x chest down",
+   "_": "[P] partner burpee jump at the camera: 3x -> 0.15x",
    "sfx": [
     [
      "Whoosh_14_Quick_Swing.wav",
@@ -355,40 +403,40 @@
     ],
     [
      "Cinematic_SFX_Copy_of_Reverse_Suction_01.wav",
-     0.36,
+     0.4,
      -16
     ]
    ]
   },
   {
-   "img": "photos/2G2A2346.jpg",
-   "fit": [
-    0.42,
-    0.5,
-    0.84
-   ],
+   "c": "725",
+   "in": 0.785,
    "b": 0.5,
-   "z": [
-    1.0,
-    1.05
-   ],
-   "flash": 0.45,
-   "mb_out": {
-    "dir": "h",
-    "t": 0.12,
-    "s": 1.6
-   },
-   "_": "MATCH photo: burpee",
-   "sfx": [
+   "sp": [
     [
-     "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
      0,
-     -9
+     3.0
     ],
     [
-     "Whoosh_26_Cool_Whip_B.wav",
-     "end-0.02",
-     -12,
+     0.3,
+     3.0
+    ],
+    [
+     0.46,
+     0.15
+    ],
+    [
+     1,
+     0.15
+    ]
+   ],
+   "mblur": 1,
+   "_": "[H] his burpee: 3x -> 0.15x chest down",
+   "sfx": [
+    [
+     "Whoosh_23_Whip_Hit.wav",
+     0.05,
+     -13,
      null,
      0.3
     ]
@@ -417,7 +465,7 @@
     ]
    ],
    "mblur": 1,
-   "_": "sled pull under the KL board: 2.6x -> 0.4x",
+   "_": "[P] partner on the rope under the KL board: 2.6x -> 0.4x",
    "sfx": [
     [
      "Whoosh_Copy_of_Fast_Whoosh.wav",
@@ -446,7 +494,7 @@
     "t": 0.12,
     "s": 1.6
    },
-   "_": "MATCH photo: rope pull, KL board",
+   "_": "[B] MATCH photo: both on the rope, KL board",
    "sfx": [
     [
      "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
@@ -464,8 +512,8 @@
   },
   {
    "c": "721",
-   "in": 3.551,
-   "b": 0.75,
+   "in": 3.784,
+   "b": 0.5,
    "sp": [
     [
      0,
@@ -485,11 +533,11 @@
     ]
    ],
    "mblur": 1,
-   "_": "broad jump: 3x -> 0.2x mid-air",
+   "_": "[B] side-by-side broad jump: 3x -> 0.2x",
    "sfx": [
     [
      "Whoosh_23_Whip_Hit.wav",
-     0.12,
+     0.08,
      -13
     ]
    ]
@@ -561,7 +609,7 @@
     "t": 0.1,
     "s": 1.4
    },
-   "_": "silence gap: him in the start crowd at 0.25x, into the drop",
+   "_": "[H] silence gap: him in the start crowd at 0.25x, into the drop",
    "sfx": [
     [
      "C_breath_out.wav",
