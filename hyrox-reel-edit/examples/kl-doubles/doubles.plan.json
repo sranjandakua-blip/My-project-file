@@ -1,5 +1,5 @@
 {
- "name": "doubles_v6",
+ "name": "doubles_v7",
  "music": "mus/rtn_edit.wav",
  "beats": "mus/rtn_edit_beats.json",
  "b0": 0,
@@ -186,89 +186,69 @@
    ]
   },
   {
-   "c": "730",
-   "in": 2.802,
-   "b": 0.75,
+   "c": "727",
+   "in": 4.536,
+   "b": 1.25,
    "sp": [
     [
      0,
      4.0
     ],
     [
-     0.4,
+     0.16,
      4.0
     ],
     [
-     0.55,
-     0.15
+     0.4,
+     0.12
     ],
     [
      1,
-     0.15
+     0.12
     ]
    ],
    "mblur": 1,
-   "_": "[H] row close: 4x blur -> 0.15x on his face",
+   "look": "bw",
+   "glow": 0.6,
+   "mb_in": {
+    "dir": "h",
+    "t": 0.1,
+    "s": 1.4
+   },
+   "_": "[H] GROUP close-up: line of rowers, him head back - 4x -> 0.12x, B&W dreamy glow",
    "sfx": [
     [
      "Whoosh_12_Zoom_by.wav",
-     0.05,
+     0.0,
      -13
     ],
     [
-     "Whoosh_beat_slowing.mp3",
-     0.25,
+     "Whoosh_slow_motion.mp3",
+     0.2,
      -14
-    ]
-   ]
-  },
-  {
-   "img": "photos/2G2A2357.jpg",
-   "fit": [
-    0.406,
-    0.5,
-    0.48
-   ],
-   "b": 0.5,
-   "z": [
-    1.0,
-    1.05
-   ],
-   "flash": 0.45,
-   "mb_out": {
-    "dir": "v",
-    "t": 0.12,
-    "s": 1.6
-   },
-   "_": "[H] MATCH photo: rowing face",
-   "sfx": [
-    [
-     "Camera_Effects_mixkit-camera-shutter-hard-click-1430.mp3",
-     0,
-     -9
     ],
     [
-     "Whoosh_25_Cool_Whip_A.wav",
-     "end-0.02",
-     -13
+     "Cinematic_SFX_Copy_of_Reverse_Suction_01.wav",
+     0.25,
+     -17
     ]
    ]
   },
   {
-   "c": "747",
-   "in": 0.173,
+   "c": "728",
+   "in": 1.273,
    "b": 1.5,
    "sp": [
     [
      0,
-     3.5
+     4.0
+    ],
+    [
+     0.16,
+     4.0
     ],
     [
      0.4,
-     3.5
-    ],
-    [
-     0.55,
      0.12
     ],
     [
@@ -277,17 +257,30 @@
     ]
    ],
    "mblur": 1,
-   "_": "[P] partner wall ball: 3.5x -> 0.12x as he catches",
+   "look": "bw",
+   "glow": 0.6,
+   "z": [
+    1.4,
+    1.48
+   ],
+   "x": 0.62,
+   "y": 0.72,
+   "mb_in": {
+    "dir": "h",
+    "t": 0.1,
+    "s": 1.4
+   },
+   "_": "[P] GROUP close-up: partner in the row of rowers - 4x -> 0.12x, B&W dreamy glow",
    "sfx": [
     [
      "Whoosh_Copy_of_Fast_Whoosh.wav",
-     0.1,
+     0.0,
      -14
     ],
     [
-     "Cinematic_SFX_Copy_of_Hit_Fast_Air_Burst_01.wav",
-     0.5,
-     -12
+     "Whoosh_beat_slowing.mp3",
+     0.2,
+     -15
     ]
    ]
   },
@@ -634,17 +627,39 @@
    "drop_b": 1,
    "slow": 0.5,
    "flash": 0.5,
-   "_": "SKI [H] hero pull, partner coaching (drop)"
+   "_": "SKI [H] hero pull on the drop (snap 1x -> 0.5x)"
   },
   {
    "station": 1,
    "c": "702",
-   "peak": 4.6,
+   "in": 3.907,
    "b": 2.75,
-   "drop_b": 1,
-   "slow": 0.5,
-   "whip": true,
-   "_": "SKI [P] partner on the SkiErg, him beside"
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     0.3,
+     1.0
+    ],
+    [
+     0.8,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ],
+   "_": "SKI [P] partner on the SkiErg, eases 1x -> 0.5x",
+   "sfx": [
+    [
+     "Whoosh_slow_motion.mp3",
+     0.5,
+     -17
+    ]
+   ]
   },
   {
    "img": "photos/2G2A2283.jpg",
@@ -683,32 +698,91 @@
   {
    "station": 2,
    "c": "712",
-   "peak": 21.0,
+   "in": 19.945,
    "b": 3.5,
-   "drop_b": 1,
-   "slow": 0.5,
-   "pre": 2.5,
-   "mblur": 1,
-   "_": "PUSH [H] (photo comes alive at 2.5x)"
+   "sp": [
+    [
+     0,
+     1.7
+    ],
+    [
+     0.22,
+     1.0
+    ],
+    [
+     0.6,
+     1.0
+    ],
+    [
+     1,
+     1.0
+    ]
+   ],
+   "_": "PUSH [H] photo comes alive 1.7x -> real time",
+   "mblur": 1
   },
   {
    "station": 2,
    "c": "710",
-   "peak": 7.6,
+   "in": 6.982,
    "b": 3.5,
-   "drop_b": 1,
-   "slow": 0.5,
-   "whip": true,
-   "_": "PUSH [P] partner pushing under the KL board"
+   "sp": [
+    [
+     0,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ],
+   "_": "PUSH [P] partner under the KL board, steady 0.5x",
+   "mb_out": {
+    "dir": "h",
+    "t": 0.1,
+    "s": 1.0
+   },
+   "sfx": [
+    [
+     "Whoosh_25_Cool_Whip_A.wav",
+     "end-0.06",
+     -14,
+     null,
+     0.3
+    ]
+   ]
   },
   {
    "station": 3,
    "c": "716",
-   "peak": 2.0,
+   "in": 0.626,
    "b": 2.75,
-   "drop_b": 1.75,
-   "slow": 0.5,
-   "_": "PULL [H] ends before he goes down"
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     0.85,
+     0.6
+    ],
+    [
+     1,
+     0.6
+    ]
+   ],
+   "_": "PULL [H] real time easing to 0.6x, ends before he goes down",
+   "sfx": [
+    [
+     "Whoosh_slow_motion.mp3",
+     0.8,
+     -17
+    ]
+   ]
   },
   {
    "img": "photos/2G2A2326.jpg",
@@ -747,14 +821,24 @@
   {
    "station": 3,
    "c": "718",
-   "peak": 2.7,
+   "in": 1.81,
    "b": 2.75,
-   "drop_b": 0.75,
-   "slow": 0.5,
-   "whip": true,
-   "pre": 2.0,
-   "mblur": 1,
-   "_": "PULL [P] partner under the KL board"
+   "sp": [
+    [
+     0,
+     1.6
+    ],
+    [
+     0.2,
+     0.8
+    ],
+    [
+     1,
+     0.6
+    ]
+   ],
+   "_": "PULL [P] partner under the KL board, settles into 0.6x",
+   "mblur": 1
   },
   {
    "station": 4,
@@ -763,54 +847,141 @@
    "b": 3.5,
    "drop_b": 1,
    "slow": 0.25,
-   "_": "BBJ [B] side by side under the BURPEES arch"
+   "_": "BBJ [B] side by side under the BURPEES arch (snap)"
   },
   {
    "station": 4,
    "c": "723",
-   "peak": 4.6,
+   "in": 3.894,
    "b": 2,
-   "drop_b": 1,
-   "slow": 0.25,
-   "_": "BBJ [H] close"
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     1,
+     1.0
+    ]
+   ],
+   "_": "BBJ [H] close, real time"
   },
   {
    "station": 4,
    "c": "723",
-   "peak": 12.5,
+   "in": 12.189,
    "b": 2,
-   "drop_b": 1,
-   "slow": 0.25,
-   "whip": true,
-   "_": "BBJ [P] partner close, jumps at camera"
+   "sp": [
+    [
+     0,
+     0.4
+    ],
+    [
+     1,
+     0.4
+    ]
+   ],
+   "_": "BBJ [P] partner close, jumps at camera, steady 0.4x",
+   "mb_out": {
+    "dir": "v",
+    "t": 0.1,
+    "s": 1.0
+   },
+   "sfx": [
+    [
+     "Whoosh_26_Cool_Whip_B.wav",
+     "end-0.06",
+     -14
+    ]
+   ]
   },
   {
    "station": 5,
    "c": "730",
-   "peak": 4.4,
+   "in": 3.215,
    "b": 3,
-   "drop_b": 1,
-   "slow": 0.25,
-   "_": "ROW [H] close face"
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     0.25,
+     1.0
+    ],
+    [
+     0.75,
+     0.3
+    ],
+    [
+     1,
+     0.3
+    ]
+   ],
+   "_": "ROW [H] close face, eases 1x -> 0.3x",
+   "sfx": [
+    [
+     "Whoosh_slow_motion.mp3",
+     0.5,
+     -16
+    ]
+   ]
   },
   {
    "station": 5,
    "c": "729",
-   "peak": 2.6,
+   "in": 1.959,
    "b": 2.5,
-   "drop_b": 1,
-   "slow": 0.25,
-   "_": "ROW [B] partner rowing, him coaching behind"
+   "sp": [
+    [
+     0,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ],
+   "_": "ROW [B] partner rowing, him coaching behind, steady 0.5x"
   },
   {
    "station": 5,
    "c": "728",
-   "peak": 10.3,
+   "in": 9.586,
    "b": 3,
-   "drop_b": 1,
-   "slow": 0.25,
-   "whip": true,
-   "_": "ROW [P] partner close"
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     0.2,
+     1.0
+    ],
+    [
+     0.65,
+     0.45
+    ],
+    [
+     1,
+     0.45
+    ]
+   ],
+   "_": "ROW [P] partner close, eases 1x -> 0.5x",
+   "mb_out": {
+    "dir": "h",
+    "t": 0.1,
+    "s": 1.0
+   },
+   "sfx": [
+    [
+     "Whoosh_25_Cool_Whip_A.wav",
+     "end-0.06",
+     -14,
+     null,
+     -0.3
+    ]
+   ]
   },
   {
    "img": "photos/2G2A2401.jpg",
@@ -849,23 +1020,60 @@
   {
    "station": 7,
    "c": "744",
-   "peak": 1.6,
+   "in": 0.506,
    "b": 3.25,
-   "drop_b": 0.75,
-   "slow": 0.25,
-   "pre": 2.0,
-   "mblur": 1,
-   "_": "LUNGE [H] close (photo comes alive at 2x)"
+   "sp": [
+    [
+     0,
+     1.7
+    ],
+    [
+     0.22,
+     1.0
+    ],
+    [
+     0.6,
+     1.0
+    ],
+    [
+     1,
+     1.0
+    ]
+   ],
+   "_": "LUNGE [H] photo comes alive 1.7x -> real time",
+   "mblur": 1
   },
   {
    "station": 7,
    "c": "743",
-   "peak": 1.4,
+   "in": 0.134,
    "b": 3.75,
-   "drop_b": 1,
-   "slow": 0.25,
-   "whip": true,
-   "_": "LUNGE [P] partner in front, him behind"
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     0.25,
+     1.0
+    ],
+    [
+     0.7,
+     0.35
+    ],
+    [
+     1,
+     0.35
+    ]
+   ],
+   "_": "LUNGE [P] partner in front, him behind, eases 1x -> 0.4x",
+   "sfx": [
+    [
+     "Whoosh_slow_motion.mp3",
+     0.8,
+     -16
+    ]
+   ]
   },
   {
    "station": 8,
@@ -874,16 +1082,32 @@
    "b": 3.75,
    "drop_b": 1.5,
    "slow": 0.25,
-   "_": "WALL [H] arms up"
+   "_": "WALL [H] arms up (snap)"
   },
   {
    "station": 8,
    "c": "747",
-   "peak": 1.8,
+   "in": 0.612,
    "b": 3.75,
-   "drop_b": 1,
-   "slow": 0.25,
-   "_": "WALL [P] partner throws, him in the foreground"
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     0.35,
+     1.0
+    ],
+    [
+     0.85,
+     0.6
+    ],
+    [
+     1,
+     0.6
+    ]
+   ],
+   "_": "WALL [P] partner throws, him in the foreground, eases to 0.6x"
   },
   {
    "img": "photos/2G2A2433.jpg",
@@ -922,14 +1146,40 @@
   {
    "station": "finish",
    "c": "753",
-   "peak": 4.8,
+   "in": 3.277,
    "b": 3.5,
-   "drop_b": 1,
-   "slow": 0.25,
-   "stab": 30,
-   "pre": 2.5,
+   "sp": [
+    [
+     0,
+     1.7
+    ],
+    [
+     0.2,
+     1.0
+    ],
+    [
+     0.45,
+     1.0
+    ],
+    [
+     0.85,
+     0.35
+    ],
+    [
+     1,
+     0.35
+    ]
+   ],
+   "_": "FINISH [B]: settles to real time, eases to 0.35x in the smoke",
    "mblur": 1,
-   "_": "FINISH [B]: runs in at 2.5x, slow-mo in the smoke"
+   "stab": 30,
+   "sfx": [
+    [
+     "Whoosh_slow_motion.mp3",
+     1.2,
+     -15
+    ]
+   ]
   },
   {
    "img": "photos/2G2A2436.jpg",
@@ -974,14 +1224,10 @@
    "sp": [
     [
      0,
-     2.5
+     1.6
     ],
     [
-     0.18,
-     2.5
-    ],
-    [
-     0.32,
+     0.3,
      1.0
     ],
     [
@@ -990,7 +1236,7 @@
     ]
    ],
    "mblur": 1,
-   "_": "FINISH results board: 2.5x in, settles to 1x"
+   "_": "FINISH results board: 1.6x settling to 1x"
   },
   {
    "station": "cta",
