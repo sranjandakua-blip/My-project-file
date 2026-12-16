@@ -379,7 +379,7 @@ Key facts:
 ### KL Doubles (second KL job, raw folder `1ACtcDG0dzNf8_Sw81E_CZoQcioxxAH07`)
 
 - 62 clips (A_0021C700–763; 700–719 are 50 fps, so use `slow: 0.5` there; 720–763 are 100 fps), plus 227 photos. No exclusions.
-- The footage follows a men's doubles pair: a shirtless athlete in a grey headband and his partner in a black adidas tee. "Decide from footage" → **a doubles reel** featuring the headband athlete, with the partner in the second angles and the finish. Exported as `KL Doubles final.mp4` (the athletes' names weren't given).
+- The footage follows a men's doubles pair: a shirtless athlete in a grey headband and his partner in a black adidas tee. "Decide from footage" → **a doubles reel** featuring the headband athlete, with the partner in the second angles and the finish. Exported as `KL Doubles final.mp4`, renamed by the user to `Rainy final.mp4` (Dec 16).
 - Music: "Remember The Name" (Fort Minor), 85 BPM, constant grid `11.73 + k·0.70585`. The edit runs from 0.44 s to beat 47, then splices to beat 255 (the last chorus) to skip the explicit line at 0:45. "Remember the name" lands on the CTA. Files: `examples/kl-doubles/`.
 - Style C intro (§3b). Plan: `examples/kl-doubles/doubles.plan.json`; picks are in its `"_"` labels.
 - Avoid: 704 5.6–6.9 s (passer-by and marshal in the foreground), 710 (soft/blurred push), 716 after 2.4 s (he falls to his knees), 719 4–5 s (holding a gel), 731 from 3.4 s (foreground blur), 746 4–4.7 s, 753 celebration and 759 board pose (handheld, jitter 10–48), 758 close-up (faces under the CTA), 759 as CTA (its own board text clashes with the title).
