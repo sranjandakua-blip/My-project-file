@@ -121,7 +121,7 @@ body = [
   sh(7, '743', 3.75, EASE(0.35, 0.25, 0.7), 1.5, 0.6, 'LUNGE [P] partner in front, him behind, eases 1x -> 0.4x',
      sfx=[[SOFT, 0.8, -16]]),
   dict(station=8, c='745', peak=5.8, b=3.75, drop_b=1.5, slow=0.25, _='WALL [H] arms up (snap)'),
-  sh(8, '747', 3.75, EASE(0.6, 0.35, 0.85), 1.8, 0.45, 'WALL [P] partner throws, him in the foreground, eases to 0.6x'),
+  sh(8, '750', 3.75, EASE(0.6, 0.35, 0.85), 3.5, 0.55, 'WALL [P] partner throws in the rig, him bent over in front (sharp; 747 was soft), eases to 0.6x'),
   bphoto('2433', [0.5, 0.5, 0.84], 'finish', 'FINISH sign photo -> smoke', 'v'),
   sh('finish', '753', 3.5, [[0, 1.7], [0.2, 1.0], [0.45, 1.0], [0.85, 0.35], [1, 0.35]], 4.8, 0.55,
      'FINISH [B]: settles to real time, eases to 0.35x in the smoke', mblur=1, stab=30, sfx=[[SOFT, 1.2, -15]]),

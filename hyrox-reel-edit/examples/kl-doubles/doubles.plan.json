@@ -1086,8 +1086,8 @@
   },
   {
    "station": 8,
-   "c": "747",
-   "in": 0.612,
+   "c": "750",
+   "in": 2.07,
    "b": 3.75,
    "sp": [
     [
@@ -1107,7 +1107,7 @@
      0.6
     ]
    ],
-   "_": "WALL [P] partner throws, him in the foreground, eases to 0.6x"
+   "_": "WALL [P] partner throws in the rig, him bent over in front (sharp; 747 was soft), eases to 0.6x"
   },
   {
    "img": "photos/2G2A2433.jpg",
