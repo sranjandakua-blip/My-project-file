@@ -55,6 +55,27 @@ def radio_pump(mus, t, T, E, beats, t_m0, bl, drop):
     return out
 
 
+def hp_gap(mus, t, E, bl, drop):
+    """Style C intro music treatment ("cinematic letterbox"):
+    - intro: thin, bass-less music (high-pass 280 Hz, -1.5 dB): the low end is held back
+    - last 2 beats: the low end slides back in
+    - "gap_b" beats (default 0.5) of silence right before the drop (SFX still play),
+      so the drop lands out of nothing"""
+    from scipy import signal
+    sos_h = signal.butter(2, 280, "high", fs=SR, output="sos")
+    thin = signal.sosfiltfilt(sos_h, mus, axis=0) * 10 ** (-1.5 / 20)
+    gap = E.get("gap_b", 0.5) * bl
+    o0, o1 = drop - gap - 2 * bl, drop - gap
+    w = np.clip((t - o0) / (o1 - o0), 0, 1)[:, None] ** 2
+    out = np.where((t < drop)[:, None], thin * (1 - w) + mus * w, mus)
+    f = int(0.015 * SR)
+    g = np.ones(len(t))
+    g[(t >= drop - gap) & (t < drop)] = 0.0
+    i0, i1 = int((drop - gap) * SR), int(drop * SR)
+    g[i0:i0 + f] = np.linspace(1, 0, f)   # music comes back hard on the drop
+    return out * g[:, None]
+
+
 def main(edl):
     global LIB
     base = os.path.dirname(os.path.abspath(edl)); E = json.load(open(edl))
@@ -81,6 +102,8 @@ def main(edl):
     out *= np.where(t < drop, 10 ** (-3 / 20) + (1 - 10 ** (-3 / 20)) * np.clip((t - o0) / (drop - o0), 0, 1) ** 2, 1.0)[:, None]
     if E.get("music_fx") == "radio_pump":
         out = radio_pump(mus, t, T, E, beats, t_m0, bl, drop)
+    elif E.get("music_fx") == "hp_gap":
+        out = hp_gap(mus, t, E, bl, drop)
     # shots with "orig_audio": play the clip's own camera sound, music ducked underneath
     #   "orig_db": loudness to bring the camera sound to (RMS dBFS, default -17)
     #   "duck_db": how far the music drops under it (default -12); it comes back over the

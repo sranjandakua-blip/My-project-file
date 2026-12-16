@@ -146,8 +146,23 @@ def fx_chain(s, D):
     invert         : seconds of inverted (negative) frames at the start, a glitch hit
     glow           : 0..1 bloom strength
     shake          : px amplitude of an impact shake that decays over the shot
-    pulse          : n brightness pulses spread over the shot (strobe on the beat)"""
+    pulse          : n brightness pulses spread over the shot (strobe on the beat)
+    (Style C "cinematic letterbox")
+    echo           : 0..1 ghost trails on motion (lagfun decay), e.g. 0.82
+    rgb            : px of red/blue channel split at the cut, decaying over ~0.25 s
+    strobe         : n black flicker frames spread over the shot (film-gate flicker)
+    bars           : letterbox: fraction of the height covered (top+bottom), e.g. 0.30,
+                     or {"h": 0.30, "open": 0.4} = bars slide away over the last 0.4 s
+                     (or {"h":..,"close":0.3} = slide in over the first 0.3 s)"""
     vf = []
+    if s.get("echo"):
+        vf.append(f"format=gbrp,lagfun=decay={float(s['echo']):.3f}")
+    if s.get("rgb"):
+        a = int(s["rgb"])
+        # rgbashift takes constant shifts only: three decaying steps
+        for k, (ta, tb) in enumerate(((0, 0.08), (0.08, 0.16), (0.16, 0.26))):
+            sh = max(1, round(a * (1 - k / 3)))
+            vf.append(f"rgbashift=rh={sh}:bh=-{sh}:enable='between(t\\,{ta}\\,{tb})'")
     for key, at_end in (("mb_in", False), ("mb_out", True)):
         m = s.get(key)
         if not m:
@@ -168,6 +183,9 @@ def fx_chain(s, D):
         vf.append(f"eq=brightness='0.28*lt(mod(t*{n}/{D:.4f}\\,1)\\,0.18)':eval=frame")
     if s.get("glow"):
         vf.append(f"split[gA][gB];[gB]gblur=sigma=28[gC];[gA][gC]blend=all_mode=screen:all_opacity={s['glow']}")
+    if s.get("strobe"):
+        n = s["strobe"]
+        vf.append(f"eq=brightness='-0.9*gte(mod(t*{n}/{D:.4f}\\,1)\\,0.86)':contrast='1-0.9*gte(mod(t*{n}/{D:.4f}\\,1)\\,0.86)':eval=frame")
     if s.get("shake"):
         a = s["shake"]
         ov = 1 + 2.4 * a / W
@@ -175,6 +193,17 @@ def fx_chain(s, D):
         ex = f"exp(-t*4)"
         vf.append(f"crop={W}:{H}:x='(iw-{W})/2+{a}*{ex}*sin(2*PI*t*13.1)*cos(2*PI*t*3.3)':"
                   f"y='(ih-{H})/2+{a}*{ex}*sin(2*PI*t*11.3+1.7)'")
+    if s.get("bars"):
+        b = s["bars"] if isinstance(s["bars"], dict) else {"h": s["bars"]}
+        h = int(b.get("h", 0.3) * H / 2) // 2 * 2
+        if b.get("open"):      # visible bar height, sliding away over the last "open" s
+            hh = f"{h}*min(1\\,max(0\\,({D:.4f}-t)/{b['open']}))"
+        elif b.get("close"):
+            hh = f"{h}*min(1\\,t/{b['close']})"
+        else:
+            hh = f"{h}"
+        vf.append(f"split[bA][bB];[bB]crop=iw:{h}:0:0,drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill,split[bT][bU];"
+                  f"[bA][bT]overlay=x=0:y='-{h}+{hh}':eval=frame[bC];[bC][bU]overlay=x=0:y='H-({hh})':eval=frame")
     return vf
 
 

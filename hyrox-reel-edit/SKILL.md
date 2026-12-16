@@ -62,7 +62,10 @@ Use a work dir `W` (for example `<scratchpad>/W`). If you use the bundled KL exa
    - Use `RAW=W/raw ROT=transpose=2 bash scripts/strips.sh out.jpg "<key> <start> <dur>" …` for 10 fps strips to find exact in/peak times.
 5. **Music:**
    - Beat grid: `librosa.beat.beat_track` → JSON list of beat times (`W/mus/<reel>_beats.json`).
-   - Pick `b0` (the beat where the reel starts, about 10–12 s before the track's drop) and `drop_beat` (the big drop). Intro = `drop_beat − b0` beats: 20–24.
+   - Pick `b0` (the beat where the reel starts, about 10–12 s before the track's drop) and `drop_beat` (the big drop). Intro = `drop_beat − b0` beats: 20–24 (at a slow tempo, e.g. 85 BPM, about 16 beats ≈ 11 s).
+   - librosa can lock onto the wrong tempo (it said 112 BPM for an 85 BPM track). Check it against the kick: low-pass the track at 120 Hz, detect onsets and fit `t0 + k·P` over the whole track. A produced track has a constant grid. Write the beat list from that fit.
+   - **Check the lyrics** with faster-whisper (`WhisperModel("small")`, `word_timestamps=True`; pass the audio as an array, because file decoding fails with this PyAV). **No explicit words in a reel.** If one falls inside the reel, splice the music on a phrase-aligned beat (same position in the 16-beat phrase) to a clean section, e.g. to the last chorus. Cut about 0.1 s after the beat, use a 30 ms crossfade, then transcribe the result to confirm the seam reads naturally. See `examples/kl-doubles/music_splice.py`.
+   - A music file from YouTube: the user uploads it to the edit folder's Music folder (don't bypass YouTube sign-in or DRM). Tell the user that commercial tracks need rights or Instagram's licensed audio.
 6. **Inserts and photos:**
    - Event banner hyperlapse and letter-by-letter HYROX clip: from the job's references, or the KL Threads video if the user wants the same ones.
    - Board photos: the city banner / board JPGs from the raw `Photos`, resized to ~1600 px wide.
@@ -149,25 +152,27 @@ The order is in `templates/plan_template.json`:
 
 Rules for the intro:
 - Each reel's intro uses **its own athlete's clips** and a **different photo set and order**.
-- **Each reel's intro must also look and sound different.** The user rejected intros that "look similar". Give each reel its own:
+- **Each reel's intro must also look and sound different.** This holds across jobs too: a new job's reel gets a style the user hasn't seen yet, or a clear variation. The user rejected intros that "look similar". Give each reel its own:
   - opening shot;
   - transition effect;
   - speed curves;
   - SFX palette;
   - music damping.
 
-  Keep only the identity elements (B&W, banner, board photos, letters, countdown, smoke). The two approved intro styles are below; a third reel needs a third style. Mix effects from §5.
+  Keep only the identity elements (B&W, banner, board photos, letters, countdown, smoke). Three intro styles exist so far, below. A further reel needs a fourth style or a clear variation. Mix effects from §5.
 
-  | | **Style A "flash"** (couple, Jason) | **Style B "glitch-punch"** (Partner) |
-  |---|---|---|
-  | Opening shot | Banner hyperlapse + impact slam | The athlete's face, 2.2× → 0.3× speed ramp, 2-frame invert glitch, metal-reverb hit |
-  | Order | banner → 4 photos → countdown → runs → bursts → letters → smoke → runs → bursts | face → letters → banner (accelerating zoom) → 3 photos → countdown → smile run → bursts → smoke → run → bursts → 0.25-beat stutter |
-  | Transitions | White flash cuts, straight cuts | Zoom punches (`z` 1.2–1.35 → 1.0, `z_ease: out`), directional motion-blur in/out, invert frames, beat pulses |
-  | Speed | Constant real-time cuts, countdown 1.6–1.9× | Fast → slow ramps inside shots, decelerating countdown (2.3 → 0.8×), cuts accelerating 1 → 0.5 → 0.25 beat |
-  | Photos | 0.5 beat, white flash + slow push-in | 0.5 beat, zoom-punch out + vertical blur, no flash |
-  | Smoke | Flash + steam burst | Impact shake + glow + metal slam |
-  | Music damping | Low-pass 3.8 kHz −3 dB, opening over the last 2 beats | `music_fx: radio_pump`: band-passed "radio" music pumping on every beat, opens over the last 2 beats, then a **tape stop** into the orig-audio crowd shot; the music swells back into the drop |
-  | SFX | Impact slam, camera flash/shutter, whooshes 13/15, click bursts, 23 Whip Hit, steam burst, Riser Short | Hit Metal Reverb 02, Fast Glitch 1/3, Digital TV Glitch 2, Camera Focus + Shutter 3, 26 Cool Whip B, Fast Whoosh, 12 Zoom by, Reverse Suction (into each slow-mo), Static Fuzz Swell, Fast Forward, Hit Slam Metal, Riser Static Distortion (drop) |
+  | | **Style A "flash"** (couple, Jason) | **Style B "glitch-punch"** (Partner) | **Style C "cinematic letterbox"** (KL Doubles) |
+  |---|---|---|---|
+  | Opening shot | Banner hyperlapse + impact slam | The athlete's face, 2.2× → 0.3× speed ramp, 2-frame invert glitch, metal-reverb hit | The athlete running past the city board in 0.5× slow-mo, inside 2.35:1-style letterbox bars (`bars: 0.30`), old film-camera sound + dark airy whoosh |
+  | Order | banner → 4 photos → countdown → runs → bursts → letters → smoke → runs → bursts | face → letters → banner (accelerating zoom) → 3 photos → countdown → smile run → bursts → smoke → run → bursts → 0.25-beat stutter | board run → banner (echo trails) → letters → slow face push-in → **freeze frame on the song's vocal cue** ("You ready?") → 4 stop-motion photos → echo-trail bursts → race-start cannons on "Let's go!" → ½-beat **silence** → bars slide open on the drop |
+  | Transitions | White flash cuts, straight cuts | Zoom punches (`z` 1.2–1.35 → 1.0, `z_ease: out`), directional motion-blur in/out, invert frames, beat pulses | Letterbox bars for the whole intro, opening into the drop (`bars: {"h":0.30,"open":0.22}`); RGB split at hits (`rgb` 12–14); ghost trails (`echo` 0.7–0.75); black film-gate flicker on stills (`strobe: 1`) |
+  | Speed | Constant real-time cuts, countdown 1.6–1.9× | Fast → slow ramps inside shots, decelerating countdown (2.3 → 0.8×), cuts accelerating 1 → 0.5 → 0.25 beat | Slow 0.5× for the cinematic shots, a hard freeze (`sp` 1 → 0.02), 1.4–1.6× bursts with trails |
+  | Photos | 0.5 beat, white flash + slow push-in | 0.5 beat, zoom-punch out + vertical blur, no flash | 0.5 beat stop-motion stills: zoom-out 1.1 → 1.0 + strobe to black at the end, kick-impact sound |
+  | Smoke | Flash + steam burst | Impact shake + glow + metal slam | Shake + RGB split + anime impact, then the athlete in the start crowd at 0.35× during the silence |
+  | Music damping | Low-pass 3.8 kHz −3 dB, opening over the last 2 beats | `music_fx: radio_pump`: band-passed "radio" music pumping on every beat, opens over the last 2 beats, then a **tape stop** into the orig-audio crowd shot; the music swells back into the drop | `music_fx: hp_gap`: **bass held back** (high-pass 280 Hz, −1.5 dB), low end slides back over the last 2 beats, then `gap_b` 0.5 beat of **silence** (a breath out plays in it) and the drop hits from nothing |
+  | SFX | Impact slam, camera flash/shutter, whooshes 13/15, click bursts, 23 Whip Hit, steam burst, Riser Short | Hit Metal Reverb 02, Fast Glitch 1/3, Digital TV Glitch 2, Camera Focus + Shutter 3, 26 Cool Whip B, Fast Whoosh, 12 Zoom by, Reverse Suction (into each slow-mo), Static Fuzz Swell, Fast Forward, Hit Slam Metal, Riser Static Distortion (drop) | Old Film Camera, Whoosh Airy Dark Heavy 01, Whoosh Flange 02, Breath in / out (trimmed `C_breath_*.wav`), Kick impact, Ear Ringing (`C_ear_ring.wav`, very low), SFX Whoosh Flashback 03, Anime Impact, Whoosh "slow motion"; drop: **Thunder Hit**, Bass Hit, Riser Flashback 01 |
+- Style C's long SFX files are trimmed into the library: `ffmpeg -ss 3.4 -t 1.9 -i Anime_SFX_Breath.mp3 -af afade=t=out:st=1.6:d=0.3 C_breath_in.wav`, `-ss 7.0 -t 3.2 … C_breath_out.wav`, and `-ss 1.2 -t 2.2 -i Anime_SFX_Ear_Ringing.mp3 … C_ear_ring.wav`. The mixer aligns every file on its loudest sample, so a long file must be cut to one event.
+- Sync the intro to the song's own vocal cues when there are any (KL Doubles: the freeze lands on "You ready?" and the cannons on "Let's go!").
 - Label shots with `"_"`: the SFX mixer keys on `letters` and `smoke` in the label.
 - Not wanted: hyperlapses of other events (e.g. the "HYROX WORLD" arch), and shaky countdown sections.
 
@@ -248,9 +253,14 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
     - `"glow": 0.2–0.4`
     - `"shake": 20–25`: px, decaying.
     - `"pulse": n`: brightness strobes.
-    - Speed ramps: `"sp": [[0,2.2],[0.45,2.2],[0.58,0.3],[1,0.3]]` (eased).
+    - Speed ramps: `"sp": [[0,2.2],[0.45,2.2],[0.58,0.3],[1,0.3]]` (eased). Freeze frame: `[[0,1],[0.3,1],[0.34,0.02],[1,0.02]]`.
+    - `"bars": 0.30` letterbox (fraction of the height covered), or `{"h":0.30,"open":0.22}` (bars slide away over the last 0.22 s) / `{"h":..,"close":0.3}`.
+    - `"echo": 0.7–0.8`: ghost trails on motion.
+    - `"rgb": 10–14`: red/blue channel split at the cut, decaying over 0.25 s.
+    - `"strobe": n`: n black flicker frames spread over the shot.
   - **Per-shot SFX:** `"sfx": [[file, offset s | "end" | "end-0.05", gain dB, max dur, pan], …]`. This replaces the automatic cue; file `"letters"` = the reference letter clicks, and `[]` = silence.
-  - **Per-reel:** `"music_fx": "radio_pump"` (default: low-pass damping), and `"drop_sfx": [[file, offset, gain, max dur], …]`.
+  - **Per-reel:** `"music_fx": "radio_pump"` or `"hp_gap"` (+ `"gap_b": 0.5`) (default: low-pass damping), and `"drop_sfx": [[file, offset, gain, max dur], …]`.
+  - `"no_footage": [6]`: a station that was never filmed in this job's raw folder. build_edl skips it with a warning instead of failing. Tell the user in the delivery message (KL Doubles had no Farmers Carry footage).
   - **Keep a clip's own sound:** `"orig_audio": true` (+ optional `"orig_db": -17` camera-sound loudness, `"duck_db": -12` music duck). sfx2 lays the camera audio under the shot, ducks the music, and brings the music back over the shot's last 1.5 beats. Play such shots at 1× so the sound stays in sync.
 - `reel.py` writes `build/<name>/timeline.json` with `t_music0`, `total`, `drop_t` and the t0/t1 of every shot. It is used by sfx2 and for the CTA time.
 
@@ -266,6 +276,7 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
 - Remove shaky, awkward or off-brand moments when flagged (KL: shaky countdown start, athlete drinking from a cup). Never end on drinking or eating: end on a celebration (a jump or a smile), and cut it while the athlete is still in frame, not on a landing that leaves the frame.
 - Name the finals exactly as asked. Send the trial files with the date in the name: `HYROX_<City>_<Reel>_reel_TRIAL<n>_<dd-mm-yyyy>.mp4`.
 - Wait when told "wait for my command".
+- No explicit lyrics in a reel (splice them out, §1 step 5).
 - Rights: inserts taken from someone else's post (e.g. the KL Threads clips by @jamil_ahwali) need the creator's permission before posting publicly. Remind the user.
 
 ---
@@ -340,3 +351,12 @@ Key facts:
   | 8 Wall Balls | 675@1.8, 673@3.8 | 675@4.9, 674@10.4 | 673@7.5, 675@11.2 |
   | Finish | 692@1.8, 683@1.6 | 683@1.6 | 683@1.6 |
   | CTA | 694@3.0 | 696@4.4 (jump) | 693@10.0 |
+
+### KL Doubles (second KL job, raw folder `1ACtcDG0dzNf8_Sw81E_CZoQcioxxAH07`)
+
+- 62 clips (A_0021C700–763; 700–719 are 50 fps, so use `slow: 0.5` there; 720–763 are 100 fps), plus 227 photos. No exclusions.
+- The footage follows a men's doubles pair: a shirtless athlete in a grey headband and his partner in a black adidas tee. "Decide from footage" → **a doubles reel** featuring the headband athlete, with the partner in the second angles and the finish. Exported as `KL Doubles final.mp4` (the athletes' names weren't given).
+- Music: "Remember The Name" (Fort Minor), 85 BPM, constant grid `11.73 + k·0.70585`. The edit runs from 0.44 s to beat 47, then splices to beat 255 (the last chorus) to skip the explicit line at 0:45. "Remember the name" lands on the CTA. Files: `examples/kl-doubles/`.
+- Style C intro (§3b). Plan: `examples/kl-doubles/doubles.plan.json`; picks are in its `"_"` labels.
+- Avoid: 704 5.6–6.9 s (passer-by and marshal in the foreground), 716 after 3.2 s (he drops to his knees), 719 4–5 s (holding a gel), 731 from 3.4 s (foreground blur), 746 4–4.7 s.
+

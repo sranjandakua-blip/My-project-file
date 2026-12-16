@@ -1,0 +1,599 @@
+{
+ "name": "doubles_v1",
+ "music": "mus/rtn_edit.wav",
+ "beats": "mus/rtn_edit_beats.json",
+ "b0": 0,
+ "drop_beat": 16,
+ "raw_dir": "raw",
+ "clip_glob": "A_0021C{c}A*.MP4",
+ "rotate": "transpose=2",
+ "landscape": [],
+ "excluded": "usable_excluded.txt",
+ "no_footage": [
+  6
+ ],
+ "end_beats": 5,
+ "fade_out": 3.2,
+ "sfx_lib": "/tmp/claude-0/s/385846606383/scratchpad/dl_sfx/lib",
+ "letters_sfx": "/tmp/claude-0/s/385846606383/scratchpad/W/mus3/thr_letters_sfx.wav",
+ "music_fx": "hp_gap",
+ "gap_b": 0.5,
+ "drop_sfx": [
+  [
+   "Cinematic_SFX_Copy_of_Thunder_Hit.wav",
+   0,
+   -8,
+   3.0
+  ],
+  [
+   "Cinematic_SFX_Copy_of_Bass_Hit.wav",
+   0,
+   -4,
+   3.0
+  ],
+  [
+   "Risers_Riser_Flashback_01.wav",
+   0,
+   -13
+  ]
+ ],
+ "intro": [
+  {
+   "_": "C1 cinematic opener: him running past the HYROX KL board, slow, letterbox",
+   "c": "709",
+   "in": 7.55,
+   "b": 2.5,
+   "sp": [
+    [
+     0,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ],
+   "bars": 0.3,
+   "z": [
+    1.0,
+    1.06
+   ],
+   "sfx": [
+    [
+     "Camera_Effects_Old_Film_Camera_Sound_Effect.mp3",
+     0.05,
+     -12
+    ],
+    [
+     "Whoosh_Copy_of_Whoosh_Airy_Dark_Heavy_01.wav",
+     0.3,
+     -14
+    ]
+   ]
+  },
+  {
+   "_": "KL banner hyperlapse with echo trails",
+   "ext": "/tmp/claude-0/s/385846606383/scratchpad/W/thr/v1.mp4",
+   "in": 0.0,
+   "b": 1.5,
+   "sp": [
+    [
+     0,
+     0.95
+    ],
+    [
+     1,
+     0.95
+    ]
+   ],
+   "z": [
+    1.0,
+    1.25
+   ],
+   "z_ease": "in",
+   "echo": 0.7,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Whoosh_Copy_of_Whoosh_Flange_02.wav",
+     0.1,
+     -13
+    ]
+   ]
+  },
+  {
+   "_": "HYROX letters (threads)",
+   "ext": "/tmp/claude-0/s/385846606383/scratchpad/W/thr/v1.mp4",
+   "in": 5.73,
+   "b": 2.5,
+   "sp": [
+    [
+     0,
+     0.975
+    ],
+    [
+     1,
+     0.975
+    ]
+   ],
+   "bars": 0.3,
+   "sfx": [
+    [
+     "letters",
+     0,
+     -3
+    ],
+    [
+     "Anime_SFX_Kick_impact.mp3",
+     0.0,
+     -14
+    ]
+   ]
+  },
+  {
+   "_": "close face, slow push-in, breath",
+   "c": "708",
+   "in": 3.95,
+   "b": 2.25,
+   "sp": [
+    [
+     0,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ],
+   "z": [
+    1.0,
+    1.12
+   ],
+   "bars": 0.3,
+   "sfx": [
+    [
+     "C_breath_in.wav",
+     0.25,
+     -13
+    ]
+   ]
+  },
+  {
+   "_": "you ready? thumbs up -> freeze frame + rgb split",
+   "c": "726",
+   "in": 0.55,
+   "b": 1.5,
+   "sp": [
+    [
+     0,
+     1.0
+    ],
+    [
+     0.3,
+     1.0
+    ],
+    [
+     0.34,
+     0.02
+    ],
+    [
+     1,
+     0.02
+    ]
+   ],
+   "rgb": 12,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Anime_SFX_Kick_impact.mp3",
+     0.34,
+     -13
+    ],
+    [
+     "C_ear_ring.wav",
+     0.36,
+     -26
+    ]
+   ]
+  },
+  {
+   "_": "stop-motion still 1",
+   "img": "photos/2G2A2445.jpg",
+   "b": 0.5,
+   "z": [
+    1.1,
+    1.0
+   ],
+   "z_ease": "out",
+   "strobe": 1,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Anime_SFX_Kick_impact.mp3",
+     0,
+     -11
+    ]
+   ]
+  },
+  {
+   "_": "stop-motion still 2",
+   "img": "photos/2G2A2331.jpg",
+   "b": 0.5,
+   "z": [
+    1.1,
+    1.0
+   ],
+   "z_ease": "out",
+   "strobe": 1,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Anime_SFX_Kick_impact.mp3",
+     0,
+     -11,
+     null,
+     -0.3
+    ]
+   ]
+  },
+  {
+   "_": "stop-motion still 3",
+   "img": "photos/2G2A2482.jpg",
+   "b": 0.5,
+   "z": [
+    1.1,
+    1.0
+   ],
+   "z_ease": "out",
+   "strobe": 1,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Anime_SFX_Kick_impact.mp3",
+     0,
+     -11,
+     null,
+     0.3
+    ]
+   ]
+  },
+  {
+   "_": "stop-motion still 4",
+   "img": "photos/2G2A2488.jpg",
+   "b": 0.5,
+   "z": [
+    1.1,
+    1.0
+   ],
+   "z_ease": "out",
+   "strobe": 1,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Anime_SFX_Kick_impact.mp3",
+     0,
+     -10
+    ]
+   ]
+  },
+  {
+   "_": "echo burst push",
+   "c": "711",
+   "in": 1.5,
+   "b": 0.5,
+   "sp": [
+    [
+     0,
+     1.4
+    ],
+    [
+     1,
+     1.4
+    ]
+   ],
+   "echo": 0.75,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Whoosh_Copy_of_SFX_Whoosh_Flashback_03.wav",
+     0,
+     -14,
+     null,
+     -0.3
+    ]
+   ]
+  },
+  {
+   "_": "echo burst pull",
+   "c": "716",
+   "in": 1.7,
+   "b": 0.5,
+   "sp": [
+    [
+     0,
+     1.4
+    ],
+    [
+     1,
+     1.4
+    ]
+   ],
+   "echo": 0.75,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Whoosh_Copy_of_SFX_Whoosh_Flashback_03.wav",
+     0,
+     -14,
+     null,
+     0.3
+    ]
+   ]
+  },
+  {
+   "_": "echo burst row",
+   "c": "731",
+   "in": 2.4,
+   "b": 0.375,
+   "sp": [
+    [
+     0,
+     1.6
+    ],
+    [
+     1,
+     1.6
+    ]
+   ],
+   "echo": 0.75,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Whoosh_Copy_of_SFX_Whoosh_Flashback_03.wav",
+     0,
+     -15,
+     null,
+     -0.3
+    ]
+   ]
+  },
+  {
+   "_": "echo burst wall ball",
+   "c": "745",
+   "in": 5.7,
+   "b": 0.375,
+   "sp": [
+    [
+     0,
+     1.6
+    ],
+    [
+     1,
+     1.6
+    ]
+   ],
+   "echo": 0.75,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Whoosh_Copy_of_SFX_Whoosh_Flashback_03.wav",
+     0,
+     -15,
+     null,
+     0.3
+    ]
+   ]
+  },
+  {
+   "_": "LET'S GO: race start cannons, shake + rgb split",
+   "c": "734",
+   "in": 2.0,
+   "b": 1.5,
+   "shake": 20,
+   "rgb": 14,
+   "bars": 0.3,
+   "sfx": [
+    [
+     "Anime_SFX_Impact.wav",
+     0,
+     -8
+    ],
+    [
+     "Cinematic_SFX_Copy_of_H2W_Burst_Impact_Steam_Release_01.wav",
+     0.05,
+     -12
+    ]
+   ]
+  },
+  {
+   "_": "silence gap: him in the start crowd, slow, bars slide open into the drop",
+   "c": "734",
+   "in": 13.3,
+   "b": 0.5,
+   "sp": [
+    [
+     0,
+     0.35
+    ],
+    [
+     1,
+     0.35
+    ]
+   ],
+   "bars": {
+    "h": 0.3,
+    "open": 0.22
+   },
+   "sfx": [
+    [
+     "C_breath_out.wav",
+     -0.02,
+     -12,
+     1.2
+    ],
+    [
+     "Whoosh_slow_motion.mp3",
+     "end-0.02",
+     -16
+    ]
+   ]
+  }
+ ],
+ "body": [
+  {
+   "_": "SKI hero pull, partner coaching (drop)",
+   "station": 1,
+   "c": "704",
+   "peak": 11.6,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.5,
+   "flash": 0.5
+  },
+  {
+   "_": "SKI pull 2",
+   "station": 1,
+   "c": "704",
+   "peak": 4.6,
+   "b": 3,
+   "drop_b": 1.5,
+   "slow": 0.5,
+   "whip": true
+  },
+  {
+   "_": "PUSH close",
+   "station": 2,
+   "c": "711",
+   "peak": 2.0,
+   "b": 5,
+   "drop_b": 2,
+   "slow": 0.5
+  },
+  {
+   "_": "PUSH under the KL board",
+   "station": 2,
+   "c": "710",
+   "peak": 1.0,
+   "b": 3,
+   "drop_b": 1,
+   "slow": 0.5
+  },
+  {
+   "_": "PULL with KL board",
+   "station": 3,
+   "c": "716",
+   "peak": 2.3,
+   "b": 5,
+   "drop_b": 2.5,
+   "slow": 0.5
+  },
+  {
+   "_": "PULL partner",
+   "station": 3,
+   "c": "718",
+   "peak": 3.4,
+   "b": 3,
+   "drop_b": 1,
+   "slow": 0.5,
+   "whip": true
+  },
+  {
+   "_": "BBJ pair under the BURPEES arch",
+   "station": 4,
+   "c": "721",
+   "peak": 3.9,
+   "b": 3,
+   "drop_b": 1,
+   "slow": 0.25
+  },
+  {
+   "_": "BBJ close, partner in front",
+   "station": 4,
+   "c": "723",
+   "peak": 4.6,
+   "b": 4,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "ROW close face",
+   "station": 5,
+   "c": "731",
+   "peak": 2.9,
+   "b": 4,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "ROW 2",
+   "station": 5,
+   "c": "727",
+   "peak": 7.4,
+   "b": 3,
+   "drop_b": 1.5,
+   "slow": 0.25,
+   "whip": true
+  },
+  {
+   "_": "LUNGE close",
+   "station": 7,
+   "c": "744",
+   "peak": 1.6,
+   "b": 4,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "LUNGE partner",
+   "station": 7,
+   "c": "743",
+   "peak": 1.6,
+   "b": 3,
+   "drop_b": 1.5,
+   "slow": 0.25
+  },
+  {
+   "_": "WALL hero",
+   "station": 8,
+   "c": "745",
+   "peak": 6.0,
+   "b": 4,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "WALL 2",
+   "station": 8,
+   "c": "748",
+   "peak": 1.5,
+   "b": 3,
+   "drop_b": 1.5,
+   "slow": 0.25
+  },
+  {
+   "_": "FINISH through the smoke",
+   "station": "finish",
+   "c": "753",
+   "peak": 4.8,
+   "b": 4,
+   "drop_b": 2,
+   "slow": 0.25
+  },
+  {
+   "_": "FINISH pose at the HYROX KL board",
+   "station": "finish",
+   "c": "759",
+   "in": 0.5,
+   "b": 3
+  },
+  {
+   "_": "CTA celebration jump",
+   "station": "cta",
+   "c": "753",
+   "peak": 17.2,
+   "b": 5,
+   "drop_b": 1.5,
+   "slow": 0.5
+  }
+ ]
+}

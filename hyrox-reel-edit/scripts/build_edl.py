@@ -11,6 +11,7 @@ plan.json (all paths relative to W unless absolute):
   "raw_dir": "raw", "clip_glob": "A_0021C{c}A*.MP4", "rotate": "transpose=2",
   "landscape": ["651", "694"],           # clips that are real landscape shots
   "excluded": "usable_excluded.txt",     # from exclude.py: build fails if a shot uses one
+  "no_footage": [6],                     # optional: stations not filmed in this raw folder (skipped, warned)
   "end_beats": 4,                        # black end card under the CTA
   "sfx_lib": "../dl_sfx/lib",            # optional: SFX library folder (else HYROX_SFX_LIB env)
   Label shots with "_": the SFX mixer puts letter clicks on a shot whose "_" contains "letters"
@@ -92,7 +93,12 @@ for s in body:
 if seq:
     if seq != sorted(seq):
         errs.append("body is out of station order: " + " > ".join(STATIONS[k] for k in seq))
-    miss = [STATIONS[k] for k in range(1, 10) if k not in seq]
+    # "no_footage": [6] in the plan = that station was not filmed in this job's raw folder;
+    # it is skipped with a warning instead of failing (say so to the user when delivering)
+    nf = [int(k) for k in P.get("no_footage", [])]
+    for k in nf:
+        print(f"WARNING: no footage for station {k} {STATIONS[k]}: skipped in this reel")
+    miss = [STATIONS[k] for k in range(1, 10) if k not in seq and k not in nf]
     if miss:
         errs.append("stations missing from the body: " + ", ".join(miss))
     if seq[-1] != 10:
@@ -128,7 +134,7 @@ E = {
 }
 if P.get("clip_glob"):
     E["clip_glob"] = P["clip_glob"]
-for k in ("pre", "sfx_lib", "letters_sfx"):
+for k in ("pre", "sfx_lib", "letters_sfx", "music_fx", "drop_sfx", "gap_b"):
     if k in P:
         E[k] = P[k]
 
