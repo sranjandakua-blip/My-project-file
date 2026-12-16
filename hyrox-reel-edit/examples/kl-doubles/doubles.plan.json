@@ -1,5 +1,5 @@
 {
- "name": "doubles_v1",
+ "name": "doubles_v2",
  "music": "mus/rtn_edit.wav",
  "beats": "mus/rtn_edit_beats.json",
  "b0": 0,
@@ -445,8 +445,8 @@
    "station": 1,
    "c": "704",
    "peak": 11.6,
-   "b": 5,
-   "drop_b": 2,
+   "b": 3,
+   "drop_b": 1,
    "slow": 0.5,
    "flash": 0.5
   },
@@ -455,10 +455,19 @@
    "station": 1,
    "c": "704",
    "peak": 4.6,
-   "b": 3,
-   "drop_b": 1.5,
+   "b": 2.5,
+   "drop_b": 1,
    "slow": 0.5,
    "whip": true
+  },
+  {
+   "_": "PUSH: pair run through the SLED PUSH 02 arch (steady 1.4-5.8)",
+   "station": 2,
+   "c": "709",
+   "peak": 4.8,
+   "b": 3,
+   "drop_b": 2,
+   "slow": 0.5
   },
   {
    "_": "PUSH close",
@@ -470,30 +479,31 @@
    "slow": 0.5
   },
   {
-   "_": "PUSH under the KL board",
+   "_": "PUSH sharp + steady (replaces blurred 710)",
    "station": 2,
-   "c": "710",
-   "peak": 1.0,
+   "c": "712",
+   "peak": 21.0,
    "b": 3,
    "drop_b": 1,
-   "slow": 0.5
+   "slow": 0.5,
+   "whip": true
   },
   {
-   "_": "PULL with KL board",
+   "_": "PULL him, ends before he goes down at ~3 s",
    "station": 3,
    "c": "716",
-   "peak": 2.3,
-   "b": 5,
-   "drop_b": 2.5,
+   "peak": 2.0,
+   "b": 2.5,
+   "drop_b": 1.5,
    "slow": 0.5
   },
   {
-   "_": "PULL partner",
+   "_": "PULL partner under the KL board (steady)",
    "station": 3,
    "c": "718",
-   "peak": 3.4,
-   "b": 3,
-   "drop_b": 1,
+   "peak": 1.9,
+   "b": 4,
+   "drop_b": 1.5,
    "slow": 0.5,
    "whip": true
   },
@@ -577,23 +587,34 @@
    "peak": 4.8,
    "b": 4,
    "drop_b": 2,
-   "slow": 0.25
+   "slow": 0.25,
+   "stab": 30
   },
   {
-   "_": "FINISH pose at the HYROX KL board",
+   "_": "FINISH results board (steady, replaces shaky 759 pose)",
    "station": "finish",
-   "c": "759",
-   "in": 0.5,
-   "b": 3
+   "c": "754",
+   "in": 2.0,
+   "b": 4,
+   "stab": 20
   },
   {
-   "_": "CTA celebration jump",
+   "_": "CTA: the pair raise their joined hands at the finish (stabilised)",
    "station": "cta",
    "c": "753",
-   "peak": 17.2,
+   "in": 9.85,
    "b": 5,
-   "drop_b": 1.5,
-   "slow": 0.5
+   "sp": [
+    [
+     0,
+     0.5
+    ],
+    [
+     1,
+     0.5
+    ]
+   ],
+   "stab": 40
   }
  ]
 }

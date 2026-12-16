@@ -227,6 +227,7 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
 - **Frame rate:** 0.25× slow-mo needs ≥100 fps for clean frames. 50 fps clips: use `slow:0.5`. Read the fps in `clips.tsv`.
 - **10-bit zoom bug:** per-frame scaling of 10-bit 4:2:2 corrupts colour (yellow/purple). `reel.py` inserts `format=gbrp10le` before any zoom. Keep it.
 - **Clip keys:** `"c"` is a short key, e.g. Canon `A_0021C612A…MP4` → `612`. The file is found with `clip_glob`, `"A_0021C{c}A*.MP4"` for KL. Otherwise `*C{c}A*` then `*{c}*` are tried, and the match must be unique.
+- **Shake:** measure before choosing a hero, finish or CTA shot: `python3 scripts/shake.py raw 'A_0021C{c}A*.MP4' transpose=2 753 754 …` (per 0.5 s `jitter/pan`; jitter < ~2.5 is steady, > 8 is unusable). Prefer a steady source. If the best moment is handheld, add `"stab": 30–40` to the shot (two-pass vidstab, zoom 5 %) and re-check the rendered segment with `shake.py --file build/<name>/sNN.mp4 --bg`. Higher smoothing (60–80) measured worse, not better.
 - **Countdown clips** are often shaky at the start. Measure or eyeball them and use only the steady part. (KL: 606 from 2.85 s.)
 
 ---
@@ -244,7 +245,7 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
   - Hero: `{"c":"622","peak":7.8,"b":4,"drop_b":1,"slow":0.25,"whip":true}`
   - Insert: `{"ext":"inserts/letters.mp4","in":5.73,"b":4,"sp":[[0,0.975],[1,0.975]]}`
   - Photo: `{"img":"photos_board/X.jpg","b":0.5,"flash":0.5,"z":[1.12,1.2]}`
-  - Optional on any shot: `x`, `y` (0–1 framing), `z` [start, end] push-in, `flash`, `_` label.
+  - Optional on any shot: `x`, `y` (0–1 framing), `z` [start, end] push-in, `flash`, `_` label, `stab` (vidstab smoothing frames, 20–40, for handheld shots; §4).
   - Body shots also need `"station"`: 1–8, `"finish"` or `"cta"` (§3a).
   - **Intro effects** (any shot type):
     - `"z_ease": "out"|"in"`: punch or accelerating zoom.
@@ -276,6 +277,10 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
 - Remove shaky, awkward or off-brand moments when flagged (KL: shaky countdown start, athlete drinking from a cup). Never end on drinking or eating: end on a celebration (a jump or a smile), and cut it while the athlete is still in frame, not on a landing that leaves the frame.
 - Name the finals exactly as asked. Send the trial files with the date in the name: `HYROX_<City>_<Reel>_reel_TRIAL<n>_<dd-mm-yyyy>.mp4`.
 - Wait when told "wait for my command".
+- Keep the first body shots after the drop short: 2.5–3 beats each (~2 s at 85 BPM). 4+ beats felt "too long" right after the drop.
+- Never keep a blurred or soft frame, and never show an athlete falling, stumbling or dropping to the knees: end the shot before it.
+- The last shots (finish and CTA) must be steady: a locked-off or stabilised shot, not a handheld celebration.
+- CTA background: no faces and no printed board text under the HYROX / city title. Use a shot with clear space (smoke, sky, crowd blur) in the middle band, with the athletes below it.
 - No explicit lyrics in a reel (splice them out, §1 step 5).
 - Rights: inserts taken from someone else's post (e.g. the KL Threads clips by @jamil_ahwali) need the creator's permission before posting publicly. Remind the user.
 
@@ -290,7 +295,8 @@ If the job has a different SFX folder, pick equivalents and keep the same cue ma
   - stations play in the fixed order (SkiErg → … → Wall Balls → Finish → CTA), each showing the reel's own athlete(s);
   - no flagged or excluded clip (`build_edl.py` checks exclusions; eyeball flagged shots);
   - the countdown is steady;
-  - the CTA is centred, the widths match, and it holds to the end.
+  - the CTA is centred, the widths match, and it holds to the end;
+  - no blur, no falls, and the finish/CTA shots measure steady with `shake.py`.
 - Audio: −14 LUFS. The intro sits ~5–6 dB under the body, and the drop opens up.
 - Report anything you couldn't avoid, e.g. bursts that show other racers.
 
@@ -358,5 +364,6 @@ Key facts:
 - The footage follows a men's doubles pair: a shirtless athlete in a grey headband and his partner in a black adidas tee. "Decide from footage" → **a doubles reel** featuring the headband athlete, with the partner in the second angles and the finish. Exported as `KL Doubles final.mp4` (the athletes' names weren't given).
 - Music: "Remember The Name" (Fort Minor), 85 BPM, constant grid `11.73 + k·0.70585`. The edit runs from 0.44 s to beat 47, then splices to beat 255 (the last chorus) to skip the explicit line at 0:45. "Remember the name" lands on the CTA. Files: `examples/kl-doubles/`.
 - Style C intro (§3b). Plan: `examples/kl-doubles/doubles.plan.json`; picks are in its `"_"` labels.
-- Avoid: 704 5.6–6.9 s (passer-by and marshal in the foreground), 716 after 3.2 s (he drops to his knees), 719 4–5 s (holding a gel), 731 from 3.4 s (foreground blur), 746 4–4.7 s.
+- Avoid: 704 5.6–6.9 s (passer-by and marshal in the foreground), 710 (soft/blurred push), 716 after 2.4 s (he falls to his knees), 719 4–5 s (holding a gel), 731 from 3.4 s (foreground blur), 746 4–4.7 s, 753 celebration and 759 board pose (handheld, jitter 10–48), 758 close-up (faces under the CTA), 759 as CTA (its own board text clashes with the title).
+- Feedback round 1 (approved changes, plan v2): SKI shots cut to 3 + 2.5 beats; push 710 → 712 @21 (sharp); 716 trimmed to end at 2.35 s, then 718 (partner under the KL board); 709 arch run added to keep 60 s; finish = 753 smoke (`stab 30`) → 754 results board (`stab 20`); CTA = 753 @9.85 s joined hands raised (`sp 0.5`, `stab 40`), title in the smoke above them.
 

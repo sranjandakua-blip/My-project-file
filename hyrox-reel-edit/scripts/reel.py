@@ -21,6 +21,7 @@ EDL:
  x,y    framing centre 0..1 inside the portrait frame when zoomed / for landscape clips
  look   color | bw
  flash  white flash at the cut (0..1 strength)
+ stab   smoothing frames for a two-pass vidstab (e.g. 30) on handheld shots
 """
 import json, math, os, subprocess, sys, glob
 
@@ -287,6 +288,13 @@ def render_shot(s, D, nframes, out):
     vf = [f"setpts='{setpts_expr(pts)}/TB'", resamp]
     if rot and rot != "none":
         vf.append(rot)  # make the clip upright (KL Canon: 2048x1080 -> 1080x2048)
+    if s.get("stab"):
+        # "stab": smoothing frames (e.g. 30): two-pass vidstab on exactly these frames, 5 % zoom hides the edges
+        trf = out + ".trf"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{tin:.3f}", "-t", f"{need + 0.3:.3f}", "-i", p,
+                        "-vf", ",".join(vf + [f"vidstabdetect=shakiness=7:accuracy=15:result={trf}"]),
+                        "-f", "null", "-"], check=True)
+        vf.append(f"vidstabtransform=input={trf}:smoothing={int(s['stab'])}:zoom=5:interpol=bicubic")
     # biggest 9:16 window of whatever size the clip is, framed by x/y, then to 1080x1920
     vf.append(f"crop=w='trunc(min(iw\\,ih*9/16)/2)*2':h='trunc(min(ih\\,iw*16/9)/2)*2':"
               f"x='(iw-ow)*{fx}':y='(ih-oh)*{fy}'")
