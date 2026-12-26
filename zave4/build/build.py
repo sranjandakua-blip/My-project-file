@@ -40,7 +40,7 @@ PHONE = [
     (13.0, 16.0, "On top of existing offers 😤", 1500),
 ]
 # hook title on the opening, reference style (white box, bold black text)
-HOOK = (0.0, 3.16, ["Get DISCOUNT on CULT", "membership with this hack"], 1000)
+HOOK = (0.0, 3.16, "Get *DISCOUNT* on *CULT* membership with this *hack*", 120)  # caption style, larger; top y, above her head
 EMOJI = {"💪": "1f4aa", "😂": "1f602", "❤️": "2764", "‼️": "203c", "😤": "1f624"}
 ZOOM = ""  # this recording already fills the frame; its framing shifts, so no punch-in
 
@@ -101,8 +101,8 @@ overlays = []  # (start, end, png, y)
 for i, (a, b, t) in enumerate(CAPS):
     p = os.path.join(OUT, f"cap{i:02d}.png"); caption_png(t, p); overlays.append((a, b, p, CAP_Y))
 
-hp = os.path.join(OUT, "hook.png"); hh = hook_png(HOOK[2], hp)
-overlays.append((HOOK[0], HOOK[1], hp, HOOK[3] - hh // 2))
+hp = os.path.join(OUT, "hook.png"); caption_png(HOOK[2], hp, size=84, maxw=940)
+overlays.append((HOOK[0], HOOK[1], hp, HOOK[3]))
 
 segs = [os.path.join(OUT, "s00.mov")]
 run(["-i", raw, "-t", str(HOOK_END), "-vf", f"scale=1080:1920,fps={FPS},setsar=1",
