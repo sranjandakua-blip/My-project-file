@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.join(R, "..", "zave", "build"))
 from make_assets import caption_png  # shared talking-head caption style
 
 SRC = os.path.join(R, "src"); OUT = os.path.join(R, "build", "out"); os.makedirs(OUT, exist_ok=True)
-raw, phone = os.path.join(SRC, "raw_IMG_6120.mp4"), os.path.join(SRC, "phone_161052.mp4")
+raw, phone = os.path.join(SRC, "raw_IMG_6120.mp4"), os.path.join(SRC, "phone2_182607.mp4")
 final = os.path.join(R, "Zave_ai_4_final_edit.mp4")
 FPS = 30
 HOOK_END = 14.55
@@ -33,14 +33,16 @@ CAPS = [
 
 # (src start, src end, label, label y-centre) -- dead time cut, phone audio muted
 PHONE = [
-    (0.0, 1.6, "Open Cult.fit 💪", 1180),
-    (3.2, 4.6, "Click on Zave AI pop up 😂", 1180),
-    (6.3, 9.0, "Enter bill amount ❤️", 1320),
-    (10.0, 11.5, "Get instant discounts 😂😂‼️", 1320),
-    (12.4, 15.8, "On top of existing offers 😤", 1500),
+    (0.4, 1.8, "Open Cult.fit 💪", 1180),
+    (3.3, 4.6, "Click on Zave AI pop up 😂", 1180),
+    (6.0, 8.4, "Enter bill amount ❤️", 1320),
+    (10.3, 11.8, "Get instant discounts 😂😂‼️", 1320),
+    (13.0, 16.0, "On top of existing offers 😤", 1500),
 ]
+# hook title on the opening, reference style (white box, bold black text)
+HOOK = (0.0, 3.16, ["Get DISCOUNT on CULT", "membership with this hack"], 1000)
 EMOJI = {"💪": "1f4aa", "😂": "1f602", "❤️": "2764", "‼️": "203c", "😤": "1f624"}
-ZOOM = "crop=964:1714:58:103,"  # gentle 1.12x punch-in on the phone
+ZOOM = ""  # this recording already fills the frame; its framing shifts, so no punch-in
 
 
 def label_png(text, path):
@@ -75,6 +77,22 @@ def label_png(text, path):
     return bh + 40
 
 
+def hook_png(lines, path):
+    font = ImageFont.truetype(os.path.join(FONTS, "Poppins-Bold.ttf"), 54)
+    d = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+    asc, desc = font.getmetrics(); lh = asc + desc - 6
+    ws = [d.textlength(l, font=font) for l in lines]
+    padx, pady = 30, 16
+    bw = int(max(ws) + 2 * padx); bh = int(lh * len(lines) + 2 * pady)
+    img = Image.new("RGBA", (1080, bh + 40), (0, 0, 0, 0)); bx, by = (1080 - bw) // 2, 20
+    sh = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle([bx, by + 4, bx + bw, by + bh + 4], 20, fill=(0, 0, 0, 80))
+    img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(8)))
+    dd = ImageDraw.Draw(img); dd.rounded_rectangle([bx, by, bx + bw, by + bh], 20, fill=(255, 255, 255, 255))
+    for i, (l, w) in enumerate(zip(lines, ws)):
+        dd.text(((1080 - w) / 2, by + pady + i * lh - 4), l, font=font, fill=(0, 0, 0, 255))
+    img.save(path); return bh + 40
+
 VENC = ["-c:v", "libx264", "-crf", "14", "-preset", "fast", "-pix_fmt", "yuv420p", "-r", str(FPS),
         "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2"]
 def run(a): subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
@@ -82,6 +100,9 @@ def run(a): subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 overlays = []  # (start, end, png, y)
 for i, (a, b, t) in enumerate(CAPS):
     p = os.path.join(OUT, f"cap{i:02d}.png"); caption_png(t, p); overlays.append((a, b, p, CAP_Y))
+
+hp = os.path.join(OUT, "hook.png"); hh = hook_png(HOOK[2], hp)
+overlays.append((HOOK[0], HOOK[1], hp, HOOK[3] - hh // 2))
 
 segs = [os.path.join(OUT, "s00.mov")]
 run(["-i", raw, "-t", str(HOOK_END), "-vf", f"scale=1080:1920,fps={FPS},setsar=1",
