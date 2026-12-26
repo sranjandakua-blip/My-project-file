@@ -20,7 +20,7 @@ const ls = d => fs.existsSync(d) ? fs.readdirSync(d).filter(f => /\.(jpe?g|png|w
     return w.close();
   }
   fs.mkdirSync('out', { recursive: true });
-  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', cfg.fps, '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p',
+  const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', cfg.fps, '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=in_range=pc:in_color_matrix=bt601:out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p',
     '-c:v', 'libx264', '-crf', '18', '-preset', 'veryfast', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', 'out/recap.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((ok, no) => ff.on('close', c => c ? no(new Error('ffmpeg exit ' + c)) : ok()));
   // one browser per core; frames are drawn out of order and written in order
